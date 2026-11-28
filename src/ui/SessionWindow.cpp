@@ -1,0 +1,700 @@
+#include "ui/SessionWindow.h"
+#include "ui/WidgetRender.h"
+#include "ui/WindowLimits.h"
+#include "core/KeyFormat.h"
+#include <FL/Fl.H>
+#include <FL/fl_ask.H>
+#include <FL/Fl_Double_Window.H>
+#include <FL/Fl_Scroll.H>
+#include <FL/Fl_Pack.H>
+#include <FL/Fl_Menu_Button.H>
+#include <chrono>
+#include <cstdlib>
+#include <cstring>
+#include <functional>
+#include <map>
+#include <sstream>
+
+namespace smui {
+
+namespace {
+constexpr int RAW_TOOLBAR_H = 30;
+}
+
+// Contexte des callbacks Fl::awake : le thread SSH peut poster un message
+// alors que la fenêtre est déjà détruite. Le drapeau partagé permet de
+// l'ignorer sans toucher au pointeur SessionWindow.
+struct AwakeCtx {
+    SessionWindow* win;
+    std::shared_ptr<bool> alive;
+};
+
+int RawTerminal::handle(int event) {
+    if ((event == FL_KEYBOARD || event == FL_SHORTCUT) &&
+        (Fl::event_state() & (FL_CTRL | FL_COMMAND))) {
+        const int key = Fl::event_key();
+        if (key == 'c' || key == 'C') {
+            bool all = (Fl::event_state() & FL_SHIFT) != 0;
+            if (onCopy) onCopy(all);
+            return 1;
+        }
+    }
+    return Fl_Terminal::handle(event);
+}
+
+int SessionHostWindow::handle(int event) {
+    if ((event == FL_KEYDOWN || event == FL_SHORTCUT) && Fl::event_key() == FL_F + 12) {
+        if (onF12) { onF12(); return 1; }
+    }
+    if (event == FL_PUSH && Fl::event_button() == FL_RIGHT_MOUSE) {
+        if (onRightClick) { onRightClick(); return 1; }
+    }
+    return Fl_Double_Window::handle(event);
+}
+
+class InterpScroll : public Fl_Scroll {
+public:
+    using Fl_Scroll::Fl_Scroll;
+
+    // Fl_Scroll::resize() ne redimensionne PAS ses enfants (documentation FLTK) :
+    // la zone interne doit donc suivre la largeur ici, puis les cartes être
+    // relayoutées via ce callback.
+    std::function<void()> onResize;
+
+    void resize(int X, int Y, int W, int H) override {
+        Fl_Scroll::resize(X, Y, W, H);
+        if (children() > 0) {
+            if (auto* inner = dynamic_cast<Fl_Group*>(child(0)))
+                inner->size(W - 20, inner->h());
+        }
+        if (onResize) onResize();
+    }
+
+    void draw() override {
+        if (damage() & FL_DAMAGE_SCROLL) damage(FL_DAMAGE_ALL);
+        int X=x(), Y=y(), W=w(), H=h();
+        fl_push_clip(X, Y, W, H);
+        fl_color(color());
+        fl_rectf(X, Y, W, H);
+        Fl_Scroll::draw();
+        fl_pop_clip();
+        // keep tab bar clean on X11 scroll damage
+        if (parent() && parent()->parent()) parent()->parent()->damage(FL_DAMAGE_CHILD);
+    }
+};
+
+static long long nowMs() {
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
+// Signature d'un écran : sert à détecter les changements réels entre deux snapshots.
+// Les valeurs saisies par l'utilisateur (formValues) en sont volontairement exclues.
+namespace {
+void sigAdd(std::string& s, const std::string& v) {
+    s += std::to_string(v.size()); s += ':'; s += v; s += ';';
+}
+void sigAdd(std::string& s, const char* v) { sigAdd(s, std::string(v)); }
+void sigAdd(std::string& s, bool v) { s += (v ? '1' : '0'); s += ';'; }
+void sigAdd(std::string& s, int v) { s += std::to_string(v); s += ';'; }
+void sigAdd(std::string& s, double v) {
+    std::ostringstream os; os.precision(9); os << v; s += os.str(); s += ';';
+}
+void sigAddOpt(std::string& s, const std::optional<std::string>& v) {
+    if (v) { s += '1'; sigAdd(s, *v); } else s += '0';
+}
+void sigAddIcon(std::string& s, const std::optional<sm::IconRef>& ic) {
+    if (!ic) { s += "I0;"; return; }
+    s += "I1;"; sigAdd(s, (int)ic->kind); sigAdd(s, ic->base64); sigAdd(s, ic->data);
+}
+
+std::string screenSignature(const sm::Screen& sc) {
+    std::string s;
+    sigAdd(s, "SCR");
+    sigAdd(s, sc.id);
+    sigAddOpt(s, sc.title);
+    sigAddIcon(s, sc.icon);
+    sigAdd(s, (int)sc.widgets.size());
+
+    for (const auto& w : sc.widgets) {
+        if (!w) { sigAdd(s, "null"); continue; }
+        sigAdd(s, w->type);
+        if (auto* p = dynamic_cast<sm::TextW*>(w.get())) {
+            sigAdd(s, p->text); sigAdd(s, p->style);
+        } else if (dynamic_cast<sm::DividerW*>(w.get())) {
+            // rien de plus
+        } else if (auto* p = dynamic_cast<sm::TableW*>(w.get())) {
+            sigAdd(s, (int)p->columns.size());
+            for (auto& c : p->columns) sigAdd(s, c);
+            sigAdd(s, (int)p->rows.size());
+            for (auto& r : p->rows) {
+                sigAdd(s, (int)r.size());
+                for (auto& cell : r) sigAdd(s, cell);
+            }
+        } else if (auto* p = dynamic_cast<sm::KvW*>(w.get())) {
+            sigAdd(s, (int)p->items.size());
+            for (auto& [k, v] : p->items) { sigAdd(s, k); sigAdd(s, v); }
+        } else if (auto* p = dynamic_cast<sm::ButtonW*>(w.get())) {
+            sigAdd(s, p->id); sigAdd(s, p->label); sigAddOpt(s, p->send);
+            sigAdd(s, p->newline); sigAdd(s, p->style); sigAddOpt(s, p->confirm);
+            sigAddIcon(s, p->icon);
+        } else if (auto* p = dynamic_cast<sm::InputW*>(w.get())) {
+            sigAdd(s, p->id); sigAdd(s, p->label); sigAdd(s, p->placeholder);
+            sigAdd(s, p->defaultValue); sigAdd(s, p->secret); sigAdd(s, p->numeric);
+        } else if (auto* p = dynamic_cast<sm::SelectW*>(w.get())) {
+            sigAdd(s, p->id); sigAdd(s, p->label); sigAdd(s, p->defaultValue);
+            sigAdd(s, (int)p->options.size());
+            for (auto& o : p->options) { sigAdd(s, o.label); sigAdd(s, o.value); }
+        } else if (auto* p = dynamic_cast<sm::CheckboxW*>(w.get())) {
+            sigAdd(s, p->id); sigAdd(s, p->label); sigAdd(s, p->defaultValue);
+        } else if (auto* p = dynamic_cast<sm::ProgressW*>(w.get())) {
+            sigAdd(s, p->label); sigAdd(s, p->text);
+            sigAdd(s, p->fraction.has_value());
+            if (p->fraction) sigAdd(s, (double)*p->fraction);
+        }
+        // UnknownW n'a que son type, déjà ajouté.
+    }
+    return s;
+}
+
+// Titre de la fenêtre : le nom de la connexion s'il existe, sinon le host et
+// la commande de démarrage (utile pour les connexions inline sans nom).
+std::string connectionTitle(const sm::Profile& p) {
+    if (!p.name.empty()) return p.name;
+    std::string title = p.host.empty() ? "Connexion" : p.host;
+    if (!p.startCommand.empty()) {
+        title += " - ";
+        title += p.startCommand;
+    }
+    return title;
+}
+
+// Clé stable pour mémoriser la position d'une fenêtre de connexion. Les
+// profils enregistrés ont un identifiant ; les connexions inline utilisent
+// leur adresse (et leur nom éventuel).
+std::string sessionPositionKey(const sm::Profile& p) {
+    if (!p.id.empty()) return p.id;
+    std::string key = "inline:" + p.user + "@" + (p.host.empty() ? "?" : p.host) +
+                      ":" + std::to_string(p.port);
+    if (!p.name.empty()) key += ":" + p.name;
+    return key;
+}
+} // namespace
+
+SessionWindow::SessionWindow(App& app, sm::Profile profile, bool debugLaunch)
+    : app(app), profile(std::move(profile)),
+      positionKey_(app.uniqueSessionKey(sessionPositionKey(this->profile))),
+      model(std::make_unique<sm::SessionModel>(app.settings().autoSwitchSeconds * 1000LL, app.settings().returnOnJson, 5000, nowMs)),
+      debugMode_(debugLaunch), debugLaunch_(debugLaunch) {
+
+    auto saved = app.settings().sessionWindows.find(positionKey_);
+    if (saved != app.settings().sessionWindows.end()) savedPos_ = saved->second;
+    bool useSavedSize = savedPos_.valid &&
+                        savedPos_.w >= kMinWindowWidth && savedPos_.h >= kMinWindowHeight;
+    int W = useSavedSize ? savedPos_.w : 1000;
+    int H = useSavedSize ? savedPos_.h : 700;
+    // Double buffering : l'onglet Interprété redessine toute sa zone à chaque
+    // scroll (damage FL_DAMAGE_ALL), ce qui scintille avec un Fl_Window simple buffer.
+    // FLTK ne copie pas le pointeur passé au constructeur : on utilise donc
+    // copy_label() avec une std::string locale pour éviter un label pendouillant.
+    const std::string title = connectionTitle(this->profile);
+    auto* host = new SessionHostWindow(W,H);
+    host->copy_label(title.c_str());
+    // Fond gris clair commun à toutes les fenêtres. Aucune bordure dessinée
+    // en mode normal : la bordure noire n'est ajoutée qu'en mode debug.
+    host->color(windowBackground());
+    host->box(FL_FLAT_BOX);
+    host->size_range(kMinWindowWidth, kMinWindowHeight);
+    host->onF12 = [this]{ toggleDebugMode(); };
+    host->onRightClick = [this]{ if (debugMenu_) debugMenu_->popup(); };
+    win_ = host;
+
+    statusBox_ = new Fl_Box(10,10,W-20,25,"Déconnecté");
+    statusBox_->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    btnReconnect_ = new Fl_Button(W-230,10,110,25,"Reconnecter"); btnReconnect_->callback(cbReconnect,this); btnReconnect_->deactivate();
+    btnClose_ = new Fl_Button(W-110,10,100,25,"Fermer"); btnClose_->callback(cbClose,this);
+
+    // Vue « normale » : uniquement l'onglet Interprété, sans barre d'onglets.
+    normalView_ = new Fl_Group(10,40,W-20,H-90);
+    normalView_->box(FL_NO_BOX);
+    normalView_->color(windowBackground());
+    normalView_->end();
+
+    tabs_ = new Fl_Tabs(10,40,W-20,H-90);
+    tabs_->color(windowBackground());
+    interpGroup_ = new Fl_Group(10,65,W-20,H-115,"Interprété");
+    interpGroup_->clip_children(1);
+    interpGroup_->color(windowBackground());
+    interpScroll_ = new InterpScroll(10,65,W-20,H-115);
+    interpScroll_->box(FL_NO_BOX);
+    interpScroll_->color(windowBackground());
+    interpInner_ = new Fl_Group(10,65,W-40,100);
+    interpInner_->box(FL_NO_BOX);
+    interpInner_->color(windowBackground());
+    interpInner_->end();
+    interpScroll_->end();
+    // VERTICAL = barre verticale seulement si le contenu dépasse la zone visible.
+    interpScroll_->type(Fl_Scroll::VERTICAL);
+    interpScroll_->onResize = [this] {
+        if (lastSnapValid) rebuildInterpreted(lastSnap);
+    };
+    interpGroup_->end();
+    interpGroup_->resizable(interpScroll_);
+
+    rawGroup_ = new Fl_Group(10,65,W-20,H-115,"Brut");
+    rawGroup_->color(windowBackground());
+    btnCopySel_ = new Fl_Button(10,65,150,24,"Copier la sélection");
+    btnCopySel_->callback(cbCopySel,this);
+    btnCopySel_->tooltip("Copie la sélection souris (Ctrl+C)");
+    btnCopyAll_ = new Fl_Button(166,65,105,24,"Tout copier");
+    btnCopyAll_->callback(cbCopyAll,this);
+    btnCopyAll_->tooltip("Copie tout l'onglet Brut (Ctrl+Maj+C)");
+    terminal_ = new RawTerminal(10,65+RAW_TOOLBAR_H,W-20,H-115-RAW_TOOLBAR_H);
+    terminal_->ansi(true);
+    terminal_->textfont(FL_COURIER);
+    terminal_->textsize(app.settings().fontSize);
+    terminal_->tooltip("Sélectionnez du texte avec la souris, puis Ctrl+C");
+    terminal_->scrollbar->hide(); // affiché seulement s'il y a du scrollback
+    terminal_->onCopy = [this](bool all){ copyRaw(all); };
+    rawGroup_->end();
+    rawGroup_->resizable(terminal_);
+
+    tabs_->end();
+    tabs_->resizable(interpGroup_);
+    tabs_->callback(cbTabs,this);
+
+    input_ = new Fl_Input(10,H-45,W-120,30);
+    input_->when(FL_WHEN_ENTER_KEY_ALWAYS);
+    input_->callback(cbSend, this);
+    btnSend_ = new Fl_Button(W-105,H-45,95,30,"Envoyer"); btnSend_->callback(cbSend,this);
+
+    // Menu contextuel (clic droit) : « Mode debug » / « Mode normal ».
+    debugMenu_ = new Fl_Menu_Button(0,0,0,0);
+    debugMenu_->type(Fl_Menu_Button::POPUP3);
+    debugMenu_->add("Mode debug", 0, cbDebugMenu, this);
+    // Fl_Menu_::add() garde le tableau dans un buffer global tant que
+    // menu_end() n'est pas appelé. Le rendre privé évite qu'une seconde
+    // fenêtre réutilise ce buffer et double-libère ses chaînes.
+    debugMenu_->menu_end();
+
+    win_->end();
+    win_->callback([](Fl_Widget*,void*v){ ((SessionWindow*)v)->closeWindow(); }, this);
+    applyViewMode();
+
+    Fl::add_timeout(0.08, uiTickCb, this);
+}
+
+SessionWindow::~SessionWindow() {
+    *alive_ = false; // rend inertes les callbacks Fl::awake déjà postés
+    Fl::remove_timeout(uiTickCb, this);
+    stopConnection();
+    delete win_;
+}
+
+void SessionWindow::closeWindow() {
+    app.saveWindowPositions();
+    closeRequested = true;
+    stopConnection();
+    win_->hide();
+    app.onSessionClosed(this);
+}
+
+void SessionWindow::show() {
+    win_->show();
+    if (savedPos_.valid) win_->position(savedPos_.x, savedPos_.y);
+}
+void SessionWindow::start(const std::string& secret) { startConnection(secret); }
+
+void SessionWindow::applyViewMode() {
+    if (!win_ || !interpScroll_ || !normalView_ || !interpGroup_) return;
+
+    const int W = win_->w();
+    const int H = win_->h();
+
+    Fl_Group* current = static_cast<Fl_Group*>(interpScroll_->parent());
+    Fl_Group* desired = debugMode_ ? static_cast<Fl_Group*>(interpGroup_) : normalView_;
+    if (current != desired) {
+        if (current) current->remove(interpScroll_);
+        desired->add(interpScroll_);
+    }
+    desired->resizable(interpScroll_);
+
+    // FLTK mémorise la géométrie des enfants lors du premier resize. Déplacer
+    // interpScroll_ entre les deux vues sans purger ces dimensions décale les
+    // enfants au redimensionnement suivant. On repart donc de la géométrie
+    // courante avant toute modification manuelle.
+    win_->init_sizes();
+    normalView_->init_sizes();
+    tabs_->init_sizes();
+    interpGroup_->init_sizes();
+    rawGroup_->init_sizes();
+    interpScroll_->init_sizes();
+
+    if (debugMode_) {
+        // Mode debug : on retrouve la barre d'onglets et tous les contrôles.
+        win_->box(FL_BORDER_BOX);
+        statusBox_->resize(10,10,W-20,25);
+        btnReconnect_->resize(W-230,10,110,25);
+        btnClose_->resize(W-110,10,100,25);
+        input_->resize(10,H-45,W-120,30);
+        btnSend_->resize(W-105,H-45,95,30);
+        statusBox_->show(); btnReconnect_->show(); btnClose_->show();
+        input_->show(); btnSend_->show();
+
+        normalView_->resize(10,40,W-20,H-90);
+        tabs_->resize(10,40,W-20,H-90);
+        interpScroll_->resize(10,65,W-20,H-115);
+        btnCopySel_->resize(10,65,150,24);
+        btnCopyAll_->resize(166,65,105,24);
+        terminal_->resize(10,65+RAW_TOOLBAR_H,W-20,H-115-RAW_TOOLBAR_H);
+        tabs_->show();
+        normalView_->hide();
+        win_->resizable(tabs_);
+        tabs_->value(interpGroup_);
+    } else {
+        // Mode normal : uniquement le rendu Interprété, sans label, sans
+        // boutons et sans zone de saisie.
+        win_->box(FL_FLAT_BOX);
+        statusBox_->hide(); btnReconnect_->hide(); btnClose_->hide();
+        input_->hide(); btnSend_->hide();
+        if (win_->shown()) Fl::focus(win_);
+
+        normalView_->resize(0,0,W,H);
+        tabs_->hide();
+        normalView_->show();
+        interpScroll_->resize(0,0,W,H);
+        win_->resizable(normalView_);
+    }
+
+    // La géométrie finale devient la référence pour les prochains resize.
+    win_->init_sizes();
+    normalView_->init_sizes();
+    tabs_->init_sizes();
+    interpGroup_->init_sizes();
+    rawGroup_->init_sizes();
+    interpScroll_->init_sizes();
+
+    if (lastSnapValid) rebuildInterpreted(lastSnap);
+
+    // Les cartes sont reconstruites seulement quand leur contenu change : on
+    // reapplique donc leur style ici, y compris quand rebuildInterpreted()
+    // n'a rien eu à faire lors d'une simple bascule de mode.
+    for (auto& e : renderedScreens) {
+        if (!e.card) continue;
+        e.card->box(debugMode_ ? FL_BORDER_BOX : FL_NO_BOX);
+        e.card->color(windowBackground());
+        e.card->redraw();
+    }
+
+    // replace() libère l'ancienne chaîne allouée par add(). Une affectation
+    // directe de Fl_Menu_Item::label() provoquerait un free() sur un littéral.
+    if (debugMenu_ && debugMenu_->size() > 0)
+        debugMenu_->replace(0, debugMode_ ? "Mode normal" : "Mode debug");
+
+    interpScroll_->damage(FL_DAMAGE_ALL);
+    win_->redraw();
+}
+
+void SessionWindow::setDebugMode(bool on) {
+    if (debugMode_ == on) return;
+    debugMode_ = on;
+    applyViewMode();
+}
+
+void SessionWindow::toggleDebugMode() {
+    autoSwitchView_ = false; // intervention manuelle : plus de bascule auto
+    setDebugMode(!debugMode_);
+}
+
+void SessionWindow::cbDebugMenu(Fl_Widget*, void* v) {
+    ((SessionWindow*)v)->toggleDebugMode();
+}
+
+void SessionWindow::startConnection(const std::string& secret) {
+    stopConnection();
+    lastSecret = secret;
+    // Un lancement normal repart en vue « Interprété seul » ; un échec
+    // repassera en mode debug pour laisser voir le flux brut.
+    if (autoSwitchView_ && !debugLaunch_) setDebugMode(false);
+    model = std::make_unique<sm::SessionModel>(app.settings().autoSwitchSeconds * 1000LL, app.settings().returnOnJson, 5000, nowMs);
+    // Le nouveau modèle n'est plus celui référencé par les BtnData des cartes :
+    // on repart d'un rendu Interprété vierge.
+    resetInterpreted();
+    running = true;
+    connected = false;
+    setStatus("Connexion...");
+    readerThread = std::thread([this, secret]{ connectThread(secret); });
+}
+
+void SessionWindow::stopConnection() {
+    running = false;
+    if (transport) transport->close();
+    if (readerThread.joinable()) readerThread.join();
+    transport.reset();
+    connected = false;
+}
+
+void SessionWindow::connectThread(std::string secret) {
+    try {
+        std::string keyPem;
+        if (profile.useKey) keyPem = app.store().readKey(profile.keyFile);
+        auto verify = [this](const sm::HostKeyInfo& info)->bool {
+            std::string hostPort = info.host + ":" + std::to_string(info.port);
+            std::string known = app.store().knownHost(hostPort);
+            // We need raw key for persistence; SshTransport gives fingerprint. Simplify: accept and store fingerprint? 
+            // For now, auto-accept first, reject changed - better prompt on main thread.
+            // Use Fl::awake to prompt. Simpler: accept if no known, reject if changed.
+            if (known.empty()) { app.store().saveKnownHost(hostPort, info.fingerprint); return true; }
+            if (known == info.fingerprint) return true;
+            // changed - reject for safety in this simple impl
+            return false;
+        };
+        auto t = std::make_unique<sm::SshTransport>(profile.host, profile.port, profile.user, keyPem, secret,
+                                                     app.settings().ptyCols, 30, verify);
+        t->open();
+        transport = std::move(t);
+        connected = true;
+        model->onConnected();
+        { std::lock_guard<std::mutex> lk(uiMtx); snapDirty = true; pendingSnap = model->snapshot(); }
+        auto* okCtx = new AwakeCtx{this, alive_};
+        Fl::awake([](void*v){ auto*c=(AwakeCtx*)v; if (*c->alive) { c->win->setStatus("Connecté"); c->win->btnReconnect_->deactivate(); } delete c; }, okCtx);
+
+        if (!profile.startCommand.empty()) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(300));
+            transport->write(profile.startCommand + "\n");
+        }
+
+        char buf[8192];
+        int ticks = 0;
+        while (running) {
+            int n = transport->read(buf, sizeof(buf));
+            if (n < 0) break;
+            auto res = model->feed(buf, n);
+            for (auto& r : res.replies) transport->write(r);
+            for (auto& rs : res.resetScreens) {
+                std::string prefix = rs + "/";
+                for (auto it=formValues.begin(); it!=formValues.end();) { if (it->first.rfind(prefix,0)==0) it=formValues.erase(it); else ++it; }
+            }
+            if (res.exit) { exitFlag = (res.exit == sm::ExitKind::APP) ? 2 : 1; running = false; }
+            {
+                std::lock_guard<std::mutex> lk(uiMtx);
+                pendingSnap = model->snapshot();
+                snapDirty = true;
+            }
+            Fl::awake([](void*){ /* tick picks it up */ }, this);
+            ticks++;
+            if (ticks % 200 == 0) transport->keepAlive();
+        }
+        auto* closedCtx = new AwakeCtx{this, alive_};
+        Fl::awake([](void*v){ auto*c=(AwakeCtx*)v; if (*c->alive) { c->win->setStatus("Session fermée"); c->win->btnReconnect_->activate(); c->win->connected=false; } delete c; }, closedCtx);
+    } catch (const std::exception& e) {
+        std::string msg = e.what();
+        (void)0;
+        // store message via static - simpler: use pair
+        struct Msg { SessionWindow* s; std::shared_ptr<bool> alive; std::string m; };
+        auto* m = new Msg{this, alive_, msg};
+        Fl::awake([](void*v){ auto*m=(Msg*)v; if (*m->alive) {
+                                  m->s->setStatus("Erreur: "+m->m); m->s->btnReconnect_->activate();
+                                  if (m->s->autoSwitchView_ && !m->s->debugLaunch_) m->s->setDebugMode(true);
+                              } delete m; }, m);
+    }
+    connected = false;
+}
+
+void SessionWindow::sendRaw(const std::string& s) { if (transport && connected) transport->write(s); model->userActivity(); }
+void SessionWindow::sendLine(const std::string& s) { sendRaw(s + "\n"); }
+
+void SessionWindow::setStatus(const std::string& s) { if (statusBox_) { statusBox_->copy_label(s.c_str()); statusBox_->redraw(); } }
+
+void SessionWindow::uiTickCb(void* v) {
+    auto* s = (SessionWindow*)v;
+    if (s->closeRequested) return;
+    s->model->tick();
+    bool dirty = s->snapDirty.exchange(false);
+    if (s->model->consumeDirty()) dirty = true;
+    int ef = s->exitFlag.exchange(0);
+    if (ef == 2) { s->closeWindow(); return; }
+    if (ef == 1) { s->stopConnection(); s->setStatus("Session fermée par le serveur"); s->btnReconnect_->activate(); }
+
+    if (dirty) {
+        sm::UiSnapshot snap;
+        { std::lock_guard<std::mutex> lk(s->uiMtx); snap = s->pendingSnap; }
+        if (snap.version == 0) snap = s->model->snapshot();
+        // Onglet Brut : ne toucher au Fl_Terminal que si son contenu a changé.
+        std::vector<std::string> rawLines;
+        rawLines.reserve(snap.lines.size());
+        for (auto& l : snap.lines) rawLines.push_back(l.plain());
+        if (rawLines != s->renderedRawLines) {
+            // Le cas normal est un simple ajout en fin de flux. Ajouter seulement
+            // les nouvelles lignes garde la sélection et le scroll de l'utilisateur.
+            bool isAppend = rawLines.size() >= s->renderedRawLines.size();
+            for (std::size_t i = 0; isAppend && i < s->renderedRawLines.size(); ++i) {
+                if (rawLines[i] != s->renderedRawLines[i]) isAppend = false;
+            }
+            if (isAppend) {
+                for (std::size_t i = s->renderedRawLines.size(); i < rawLines.size(); ++i) {
+                    s->terminal_->append(rawLines[i].c_str());
+                    s->terminal_->append("\n");
+                }
+            } else {
+                s->terminal_->clear();
+                s->terminal_->clear_history();
+                for (auto& plain : rawLines) {
+                    s->terminal_->append(plain.c_str());
+                    s->terminal_->append("\n");
+                }
+            }
+            s->renderedRawLines.swap(rawLines);
+        }
+        if (snap.tab == sm::ViewTab::RAW) s->tabs_->value(s->rawGroup_);
+        else s->tabs_->value(s->interpGroup_);
+        s->rebuildInterpreted(snap);
+    }
+    bool needRawScroll = s->terminal_->history_use() > 0;
+    if (needRawScroll != (s->terminal_->scrollbar->visible() != 0)) {
+        if (needRawScroll) s->terminal_->scrollbar->show();
+        else s->terminal_->scrollbar->hide();
+        s->terminal_->redraw();
+    }
+    Fl::repeat_timeout(0.08, uiTickCb, v);
+}
+
+void SessionWindow::rebuildInterpreted(const sm::UiSnapshot& snap) {
+    lastSnap = snap; // gardé pour pouvoir reflow lors d'un resize sans nouveau snapshot
+    lastSnapValid = true;
+    int X = interpScroll_->x() + 5;
+    int Y0 = interpScroll_->y() + 5;
+    int W = interpScroll_->w() - 25;
+    if (W < 10) W = 10;
+
+    std::vector<RenderedScreen> desired;
+    desired.reserve(snap.screens.size());
+    for (const auto& sc : snap.screens)
+        desired.push_back(RenderedScreen{sc.id, screenSignature(sc), nullptr, 0});
+
+    // Rien n'a changé dans l'onglet Interprété (par ex. seulement du texte brut
+    // reçu) : ne toucher ni aux widgets ni au scroll.
+    bool unchanged = (renderedWidth == W && renderedScreens.size() == desired.size());
+    if (unchanged) {
+        for (size_t i = 0; i < desired.size(); ++i) {
+            if (renderedScreens[i].id != desired[i].id ||
+                renderedScreens[i].signature != desired[i].signature) {
+                unchanged = false;
+                break;
+            }
+        }
+    }
+    if (unchanged) return;
+
+    const int sx = interpScroll_->xposition();
+    const int sy = interpScroll_->yposition();
+
+    // Détache les cartes existantes sans les détruire pour pouvoir les réutiliser.
+    std::map<std::string, RenderedScreen> oldById;
+    for (auto& e : renderedScreens) {
+        if (e.card) interpInner_->remove(e.card);
+        oldById[e.id] = e;
+    }
+
+    interpInner_->resize(interpScroll_->x(), interpScroll_->y(), interpScroll_->w()-20, 10000);
+    interpInner_->begin();
+    int y = Y0;
+    for (size_t i = 0; i < snap.screens.size(); ++i) {
+        const auto& sc = snap.screens[i];
+        auto& d = desired[i];
+        auto it = oldById.find(d.id);
+        // La largeur influence la mise en page : en cas de redimensionnement on
+        // reconstruit complètement la carte au lieu de simplement la déplacer.
+        bool reuse = (renderedWidth == W && it != oldById.end() &&
+                      it->second.signature == d.signature && it->second.card != nullptr);
+
+        Fl_Group* card = nullptr;
+        int h = 0;
+        if (reuse) {
+            card = it->second.card;
+            h = it->second.height;
+            card->resize(X, y, W, h);
+            interpInner_->add(card);
+            it->second.card = nullptr; // conservée : ne pas supprimer ensuite
+        } else {
+            h = renderScreen(interpInner_, sc, X, y, W, [this, sc](auto b){
+                sm::Screen scr = sc;
+                onButton(scr, b);
+            }, *model, formValues);
+            int last = interpInner_->children() - 1;
+            if (last >= 0) card = dynamic_cast<Fl_Group*>(interpInner_->child(last));
+        }
+        d.card = card;
+        d.height = h;
+        y += h + 10;
+    }
+    interpInner_->end();
+
+    // Supprime les cartes des écrans disparus ou dont le contenu a changé.
+    for (auto& kv : oldById) if (kv.second.card) delete kv.second.card;
+
+    interpInner_->resizable(nullptr);
+    interpInner_->size(interpScroll_->w()-20, std::max(100, y - interpScroll_->y()));
+    interpInner_->init_sizes();
+    interpScroll_->init_sizes();
+    interpScroll_->scroll_to(sx, sy); // restaure la position après init_sizes()
+
+    renderedScreens.swap(desired);
+    renderedWidth = W;
+    interpScroll_->damage(FL_DAMAGE_ALL);
+    interpScroll_->redraw();
+}
+
+void SessionWindow::resetInterpreted() {
+    if (interpInner_) interpInner_->clear();
+    renderedScreens.clear();
+    renderedRawLines.clear();
+    lastSnap = sm::UiSnapshot{};
+    lastSnapValid = false;
+    renderedWidth = -1;
+    if (interpScroll_) interpScroll_->scroll_to(0, 0);
+}
+
+void SessionWindow::onButton(const sm::Screen& screen, const std::shared_ptr<sm::ButtonW>& b) {
+    if (b->send) { sendRaw(*b->send + (b->newline ? "\n" : "")); return; }
+    auto vals = sm::Responses::collectValues(screen, formValues);
+    sendRaw(sm::Responses::click(screen.id, b->id, vals));
+}
+
+void SessionWindow::copyRaw(bool all) {
+    std::string text;
+    if (!all) {
+        const int len = terminal_->selection_text_len();
+        const char* selected = terminal_->selection_text();
+        if (selected) {
+            if (len > 0) text.assign(selected, static_cast<std::size_t>(len));
+            std::free(const_cast<char*>(selected)); // FLTK alloue même pour ""
+        }
+    }
+    bool copiedAll = all;
+    if (text.empty()) {
+        for (const auto& line : renderedRawLines) { text += line; text += '\n'; }
+        copiedAll = true;
+    }
+    if (text.empty()) { setStatus("Rien à copier"); return; }
+    Fl::copy(text.c_str(), static_cast<int>(text.size()), 1);
+    setStatus(copiedAll ? "Brut copié dans le presse-papiers"
+                        : "Sélection copiée dans le presse-papiers");
+}
+
+void SessionWindow::cbSend(Fl_Widget*, void* v) {
+    auto* s=(SessionWindow*)v;
+    const char* t = s->input_->value();
+    if (t && *t) { s->sendLine(t); s->input_->value(""); }
+    s->win_->focus(s->input_);
+}
+void SessionWindow::cbReconnect(Fl_Widget*, void* v) { auto* s=(SessionWindow*)v; s->startConnection(s->lastSecret); }
+void SessionWindow::cbClose(Fl_Widget*, void* v) { ((SessionWindow*)v)->closeWindow(); }
+void SessionWindow::cbCopySel(Fl_Widget*, void* v) { ((SessionWindow*)v)->copyRaw(false); }
+void SessionWindow::cbCopyAll(Fl_Widget*, void* v) { ((SessionWindow*)v)->copyRaw(true); }
+void SessionWindow::cbTabs(Fl_Widget*, void* v) {
+    auto* s = (SessionWindow*)v;
+    if (s->tabs_->value() == s->rawGroup_) s->terminal_->take_focus();
+}
+
+} // namespace smui

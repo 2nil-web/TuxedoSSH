@@ -1,0 +1,30 @@
+#pragma once
+#include "data/Store.h"
+#include <string>
+#include <vector>
+
+namespace smui {
+
+// Résultat de l'analyse de la ligne de commande.
+struct LaunchRequest {
+    enum class Kind { None, Help, List, Error, Profile, Inline };
+
+    Kind kind = Kind::None;
+    std::string message;   // utilisé pour Help / List / Error
+    bool error = false;
+
+    std::string profileId; // Kind::Profile (vide pour une connexion inline)
+    sm::Profile profile;   // profil à ouvrir, avec surcharges éventuelles
+    std::string secret;    // mot de passe / phrase secrète fourni en ligne
+    bool secretProvided = false;
+    std::string keyPath;   // --key : fichier de clé à importer avant connexion
+    bool keyProvided = false;
+};
+
+LaunchRequest parseCommandLine(int argc, char** argv, const std::vector<sm::Profile>& profiles);
+
+// Affiche un message CLI : fenêtre FLTK sous Windows (interface graphique),
+// stdout sous Linux.
+void showCliMessage(const LaunchRequest& request);
+
+} // namespace smui

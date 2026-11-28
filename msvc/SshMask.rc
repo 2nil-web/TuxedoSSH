@@ -1,0 +1,10 @@
+// Resources Windows intégrées au binaire Visual Studio.
+// Les chemins utilisent '/' pour éviter les séquences d'échappement du préprocesseur RC.
+#include "msvc/resource.h"
+
+// Icône affichée par l'Explorateur, la barre des tâches, les raccourcis, ...
+IDI_APP_ICON ICON "msvc/appicon.ico"
+
+// SVG utilisé par FLTK pour l'icône des fenêtres : plus aucun fichier externe
+// n'est nécessaire pour l'exécutable Visual Studio.
+IDR_APP_SVG RCDATA "SshMask.svg"

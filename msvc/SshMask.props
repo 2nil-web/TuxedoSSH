@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    Chemins par défaut pour la compilation Visual Studio (x64).
+    Ces macros peuvent être surchargées :
+      - en éditant ce fichier ;
+      - avec msbuild /p:FLTK_ROOT=... ;
+      - ou dans $(UserRootDir)\Microsoft.Cpp.x64.user.props (chargé avant).
+
+    libssh2 et libcrypto sont livrés en bibliothèques statiques MSVC x64 dans
+    msvc\lib : aucune DLL n'est nécessaire à l'exécution.
+  -->
+  <PropertyGroup Label="UserMacros">
+    <FLTK_ROOT Condition="'$(FLTK_ROOT)' == ''">C:\fltk\1.4.5</FLTK_ROOT>
+    <STATIC_LIB_DIR Condition="'$(STATIC_LIB_DIR)' == ''">$(MSBuildThisFileDirectory)lib</STATIC_LIB_DIR>
+  </PropertyGroup>
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup />
+  <ItemDefinitionGroup />
+</Project>

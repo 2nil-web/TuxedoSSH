@@ -1,0 +1,13 @@
+#pragma once
+#include "core/Widgets.h"
+#include "core/Session.h"
+#include <FL/Fl_Group.H>
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+
+namespace smui {
+using ButtonCb = std::function<void(std::shared_ptr<sm::ButtonW>)>;
+int renderScreen(Fl_Group* parent, const sm::Screen& screen, int x, int y, int W, ButtonCb onButton, sm::SessionModel& model, std::map<std::string,std::string>& values);
+} // namespace smui

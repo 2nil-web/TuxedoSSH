@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="src">
+      <UniqueIdentifier>{8B4F1E2C-3D55-4A66-9F70-1C2D3E4F5A61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core">
+      <UniqueIdentifier>{1A7C6E3D-9B24-4F81-B0D5-6E7F8A9B0C12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\data">
+      <UniqueIdentifier>{2B8D7F4E-0C35-4092-A1E6-7F8091B2C3D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ssh">
+      <UniqueIdentifier>{3C9E805F-1D46-41A3-B2F7-80912C3D4E56}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui">
+      <UniqueIdentifier>{4DAF9160-2E57-42B4-C308-91A23D4E5F67}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="msvc">
+      <UniqueIdentifier>{5EB0A271-3F68-43C5-D419-A2B34E5F6078}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp"><Filter>src</Filter></ClCompile>
+    <ClCompile Include="src\core\Backup.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\core\Base64.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\core\Icons.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\core\IconStyle.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\core\Json.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\core\KeyFormat.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\core\Naming.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\core\Session.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\core\StreamParser.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\core\Terminal.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\core\Widgets.cpp"><Filter>src\core</Filter></ClCompile>
+    <ClCompile Include="src\data\Store.cpp"><Filter>src\data</Filter></ClCompile>
+    <ClCompile Include="src\ssh\SshTransport.cpp"><Filter>src\ssh</Filter></ClCompile>
+    <ClCompile Include="src\ui\App.cpp"><Filter>src\ui</Filter></ClCompile>
+    <ClCompile Include="src\ui\AppIcon.cpp"><Filter>src\ui</Filter></ClCompile>
+    <ClCompile Include="src\ui\Cli.cpp"><Filter>src\ui</Filter></ClCompile>
+    <ClCompile Include="src\ui\ProfileEditDialog.cpp"><Filter>src\ui</Filter></ClCompile>
+    <ClCompile Include="src\ui\ProfilesWindow.cpp"><Filter>src\ui</Filter></ClCompile>
+    <ClCompile Include="src\ui\SessionWindow.cpp"><Filter>src\ui</Filter></ClCompile>
+    <ClCompile Include="src\ui\SettingsDialog.cpp"><Filter>src\ui</Filter></ClCompile>
+    <ClCompile Include="src\ui\WidgetRender.cpp"><Filter>src\ui</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="msvc\SshMask.rc"><Filter>msvc</Filter></ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\core\Backup.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\core\Base64.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\core\Icons.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\core\IconStyle.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\core\Json.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\core\KeyFormat.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\core\Naming.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\core\Session.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\core\StreamParser.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\core\Terminal.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\core\Widgets.h"><Filter>src\core</Filter></ClInclude>
+    <ClInclude Include="src\data\Store.h"><Filter>src\data</Filter></ClInclude>
+    <ClInclude Include="src\ssh\SshTransport.h"><Filter>src\ssh</Filter></ClInclude>
+    <ClInclude Include="src\ui\App.h"><Filter>src\ui</Filter></ClInclude>
+    <ClInclude Include="src\ui\AppIcon.h"><Filter>src\ui</Filter></ClInclude>
+    <ClInclude Include="src\ui\Cli.h"><Filter>src\ui</Filter></ClInclude>
+    <ClInclude Include="src\ui\ProfileEditDialog.h"><Filter>src\ui</Filter></ClInclude>
+    <ClInclude Include="src\ui\ProfilesWindow.h"><Filter>src\ui</Filter></ClInclude>
+    <ClInclude Include="src\ui\SessionWindow.h"><Filter>src\ui</Filter></ClInclude>
+    <ClInclude Include="src\ui\SettingsDialog.h"><Filter>src\ui</Filter></ClInclude>
+    <ClInclude Include="src\ui\WidgetRender.h"><Filter>src\ui</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="msvc\README.md"><Filter>msvc</Filter></None>
+    <None Include="msvc\SshMask.props"><Filter>msvc</Filter></None>
+    <None Include="msvc\resource.h"><Filter>msvc</Filter></None>
+    <None Include="msvc\appicon.ico"><Filter>msvc</Filter></None>
+    <None Include="msvc\include\libssh2.h"><Filter>msvc</Filter></None>
+    <None Include="msvc\include\openssl\sha.h"><Filter>msvc</Filter></None>
+    <None Include="msvc\lib\libssh2.lib"><Filter>msvc</Filter></None>
+    <None Include="msvc\lib\libcrypto_static.lib"><Filter>msvc</Filter></None>
+    <None Include="SshMask.svg" />
+  </ItemGroup>
+</Project>
