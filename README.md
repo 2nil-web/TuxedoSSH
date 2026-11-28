@@ -2,6 +2,8 @@
 
 **Give your SSH session a smart and fancy look !**
 
+*If you want the Android version, for Linux or Windows, [go there](https://github.com/2nil-web/TuxedoSSH).*
+
 ![TuxedoSSH](SmartTuxSSH.png "TuxedoSSH")
 
 TuxedoSSH is a small SSH GUI built with **C++17**, **FLTK 1.4**, **libssh2**,
