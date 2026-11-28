@@ -66,8 +66,8 @@ print to stdout on Linux.
 ## Localization
 
 TuxedoSSH uses GNU gettext catalogs (`po/*.po` → `po/*.mo`) with an embedded
-MO loader, so the Windows MSVC build needs no libintl DLL. English, French and
-Spanish are included.
+MO loader, so the Windows MSVC build needs no libintl DLL. English, French,
+Spanish, German, Italian, Portuguese, Arabic and Chinese are included.
 
 The language is selected from `TUXSSH_LANG`, `LANGUAGE`, `LC_ALL`,
 `LC_MESSAGES` and `LANG` (in that order):
@@ -119,10 +119,11 @@ for details and how to override those paths or rebuild them.
 - Server `exit` command handling (`session` / `app`)
 - Known-host fingerprint persistence
 - Main window and per-connection window positions and sizes are remembered in `settings.json`
-- English, French and Spanish user interface. Choose `System`, `English`,
-  `Français` or `Español` in `Settings`; the choice is stored in `settings.json`
-  and applied immediately. `System` follows `TUXSSH_LANG` / GNU locale variables,
-  then the Windows UI locale when none of those are set.
+- English, French, Spanish, German, Italian, Portuguese, Arabic and Chinese
+  interface. Choose `System` or one of those languages in `Settings`; the choice
+  is stored in `settings.json` and applied immediately. `System` follows
+  `TUXSSH_LANG` / GNU locale variables, then the Windows UI locale when none of
+  those are set.
 - Profile/settings storage in `$HOME/.config/tuxssh/` (Linux) or
   `%USERPROFILE%\.config\tuxssh\` (Windows)
 

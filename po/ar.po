@@ -1,0 +1,386 @@
+# TuxedoSSH translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: TuxedoSSH 1.0\n"
+"Language: ar\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "  --key <file>                       Import/use a private key\n"
+msgstr "  --key <ملف>                        استيراد/استخدام مفتاح خاص\n"
+
+msgid "  --name <label>                     Session label\n"
+msgstr "  --name <تسمية>                     تسمية الجلسة\n"
+
+msgid "  --password <password>              Password or passphrase\n"
+msgstr "  --password <كلمة المرور>            كلمة المرور أو عبارة المرور\n"
+
+msgid "  --port <port>                      Port (override)\n"
+msgstr "  --port <منفذ>                      المنفذ (تجاوز)\n"
+
+msgid "  --profile <name|id>                 Profile to open (same as positional argument)\n"
+msgstr "  --profile <الاسم|المعرّف>          الملف الشخصي المطلوب فتحه (كما في الوسيطة الموضعية)\n"
+
+msgid "  --start <command>                  Command sent after connection\n\n"
+msgstr "  --start <أمر>                      الأمر المرسل بعد الاتصال\n\n"
+
+msgid "  --user <user>                      User (override)\n"
+msgstr "  --user <مستخدم>                    المستخدم (تجاوز)\n"
+
+msgid "  TUXSSH_SECRET=password tuxssh server\n"
+msgstr "  $TUXSSH_SECRET=كلمةالمرور tuxssh الخادم\n"
+
+msgid "  [key]"
+msgstr "  [مفتاح]"
+
+msgid "  [password]"
+msgstr "  [كلمة المرور]"
+
+msgid "  tuxssh                            Show saved profiles\n"
+msgstr "  tuxssh                            عرض الملفات الشخصية المحفوظة\n"
+
+msgid "  tuxssh --help                     Show this help\n\n"
+msgstr "  tuxssh --help                     عرض هذه المساعدة\n\n"
+
+msgid "  tuxssh --list                     List saved profiles\n"
+msgstr "  tuxssh --list                     سرد الملفات الشخصية المحفوظة\n"
+
+msgid "  tuxssh <name|id>                   Open a saved profile and connect\n"
+msgstr "  tuxssh <الاسم|المعرّف>           فتح ملف شخصي محفوظ والاتصال\n"
+
+msgid "  tuxssh host[:port]                Shorthand form (without user)\n"
+msgstr "  tuxssh host[:port]                الشكل المختصر (بدون مستخدم)\n"
+
+msgid "  tuxssh ssh://user@host[:port]     Direct connection (SSH URL)\n"
+msgstr "  tuxssh ssh://user@host[:port]     اتصال مباشر (رابط SSH)\n"
+
+msgid "  tuxssh user@host[:port]           Shorthand form\n"
+msgstr "  tuxssh user@host[:port]           الشكل المختصر\n"
+
+msgid " characters)"
+msgstr " حرف)"
+
+msgid "(unknown element: "
+msgstr "(عنصر غير معروف: "
+
+msgid "): update the application"
+msgstr "): حدّث التطبيق"
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Auth"
+msgstr "المصادقة"
+
+msgid "Authentication failed"
+msgstr "فشل المصادقة"
+
+msgid "Automatic return to Interpreted"
+msgstr "العودة التلقائية إلى «مفسَّر»"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Cannot connect to "
+msgstr "تعذّر الاتصال بـ "
+
+msgid "Cannot import key '"
+msgstr "تعذّر استيراد المفتاح '"
+
+msgid "Cannot open channel"
+msgstr "تعذّر فتح القناة"
+
+msgid "Cannot read key file"
+msgstr "تعذّر قراءة ملف المفتاح"
+
+msgid "Cannot resolve host: "
+msgstr "تعذّر حلّ اسم المضيف: "
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Confirm?"
+msgstr "تأكيد؟"
+
+msgid "Connect"
+msgstr "اتصال"
+
+msgid "Connected"
+msgstr "متصل"
+
+msgid "Connecting..."
+msgstr "جارٍ الاتصال..."
+
+msgid "Connection"
+msgstr "اتصال"
+
+msgid "Copies the mouse selection (Ctrl+C)"
+msgstr "ينسخ التحديد بالفأرة (Ctrl+C)"
+
+msgid "Copies the whole Raw tab (Ctrl+Shift+C)"
+msgstr "ينسخ علامة «خام» بالكامل (Ctrl+Shift+C)"
+
+msgid "Copy all"
+msgstr "نسخ الكل"
+
+msgid "Copy selection"
+msgstr "نسخ التحديد"
+
+msgid "Debug connection"
+msgstr "اتصال تصحيح الأخطاء"
+
+msgid "Debug mode"
+msgstr "وضع تصحيح الأخطاء"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Delete this connection?"
+msgstr "حذف هذا الاتصال؟"
+
+msgid "Disconnected"
+msgstr "غير متصل"
+
+msgid "Duplicate"
+msgstr "تكرار"
+
+msgid "Edit"
+msgstr "تحرير"
+
+msgid "Edit connection"
+msgstr "تحرير الاتصال"
+
+msgid "Error: "
+msgstr "خطأ: "
+
+msgid "Error: %s"
+msgstr "خطأ: %s"
+
+msgid "Give your SSH session a smart and fancy look !"
+msgstr "Give your SSH session a smart and fancy look !"
+
+msgid "Host"
+msgstr "المضيف"
+
+msgid "Host key rejected"
+msgstr "تم رفض مفتاح المضيف"
+
+msgid "Host, user and port (1-65535) are required."
+msgstr "يلزم تحديد المضيف والمستخدم والمنفذ (1-65535)."
+
+msgid "Icon (emoji)"
+msgstr "أيقونة (رمز تعبيري)"
+
+msgid "Icon color (-1=auto)"
+msgstr "لون الأيقونة (-1=تلقائي)"
+
+msgid "Import a private key"
+msgstr "استيراد مفتاح خاص"
+
+msgid "Import a private key first."
+msgstr "استورد مفتاحًا خاصًا أولًا."
+
+msgid "Import..."
+msgstr "استيراد..."
+
+msgid "Interpreted"
+msgstr "مفسَّر"
+
+msgid "Invalid JSON block"
+msgstr "كتلة JSON غير صالحة"
+
+msgid "Invalid address: "
+msgstr "عنوان غير صالح: "
+
+msgid "Invalid key name"
+msgstr "اسم مفتاح غير صالح"
+
+msgid "Invalid port: "
+msgstr "منفذ غير صالح: "
+
+msgid "JSON block ignored (too large: "
+msgstr "تم تجاهل كتلة JSON (كبيرة جدًا: "
+
+msgid "JSON idle delay (s, 0=never)"
+msgstr "تأخير الخمول JSON (ثانية، 0=أبدًا)"
+
+msgid "Key file"
+msgstr "ملف المفتاح"
+
+msgid "Key file missing"
+msgstr "ملف المفتاح مفقود"
+
+msgid "Key file too big"
+msgstr "ملف المفتاح كبير جدًا"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Missing closing bracket in IPv6 address: "
+msgstr "قوس إغلاق مفقود في عنوان IPv6: "
+
+msgid "Missing host: "
+msgstr "المضيف مفقود: "
+
+msgid "Missing value for "
+msgstr "قيمة مفقودة لـ "
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "New connection"
+msgstr "اتصال جديد"
+
+msgid "No saved profiles."
+msgstr "لا توجد ملفات شخصية محفوظة."
+
+msgid "Normal mode"
+msgstr "الوضع العادي"
+
+msgid "Not a private key"
+msgstr "ليس مفتاحًا خاصًا"
+
+msgid "Nothing to copy"
+msgstr "لا شيء للنسخ"
+
+msgid "OK"
+msgstr "موافق"
+
+msgid "Only the ssh:// scheme is supported: "
+msgstr "يُدعم فقط المخطط ssh://: "
+
+msgid "Options:\n"
+msgstr "الخيارات:\n"
+
+msgid "PTY columns"
+msgstr "أعمدة PTY"
+
+msgid "PTY request failed"
+msgstr "فشل طلب PTY"
+
+msgid "Passphrase for the key:"
+msgstr "عبارة المرور للمفتاح:"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Password:"
+msgstr "كلمة المرور:"
+
+msgid "Port"
+msgstr "المنفذ"
+
+msgid "Private key"
+msgstr "مفتاح خاص"
+
+msgid "Profile not found: "
+msgstr "الملف الشخصي غير موجود: "
+
+msgid "Profile specified twice"
+msgstr "تم تحديد الملف الشخصي مرتين"
+
+msgid "Raw"
+msgstr "خام"
+
+msgid "Raw copied to clipboard"
+msgstr "تم نسخ البيانات الخام إلى الحافظة"
+
+msgid "Reconnect"
+msgstr "إعادة الاتصال"
+
+msgid "SSH connections"
+msgstr "اتصالات SSH"
+
+msgid "SSH handshake failed"
+msgstr "فشل مصافحة SSH"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Saved profiles:\n"
+msgstr "الملفات الشخصية المحفوظة:\n"
+
+msgid "Select text with the mouse, then Ctrl+C"
+msgstr "اختر النص بالفأرة ثم Ctrl+C"
+
+msgid "Selection copied to clipboard"
+msgstr "تم نسخ التحديد إلى الحافظة"
+
+msgid "Send"
+msgstr "إرسال"
+
+msgid "Session closed"
+msgstr "تم إغلاق الجلسة"
+
+msgid "Session closed by the server"
+msgstr "أغلق الخادم الجلسة"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Shell request failed"
+msgstr "فشل طلب الصدفة"
+
+msgid "Startup command"
+msgstr "أمر بدء التشغيل"
+
+msgid "System"
+msgstr "النظام"
+
+msgid "Terminal font size"
+msgstr "حجم خط الطرفية"
+
+msgid "The password can also be provided via TUXSSH_SECRET (recommended):\n"
+msgstr "يمكن أيضًا توفير كلمة المرور عبر $TUXSSH_SECRET (موصى به):\n"
+
+msgid "This file is not a TuxedoSSH backup"
+msgstr "هذا الملف ليس نسخة احتياطية من TuxedoSSH"
+
+msgid "Too many arguments: "
+msgstr "عدد الوسائط كبير جدًا: "
+
+msgid "TuxedoSSH"
+msgstr "TuxedoSSH"
+
+msgid "TuxedoSSH - Error"
+msgstr "TuxedoSSH - خطأ"
+
+msgid "TuxedoSSH - Help"
+msgstr "TuxedoSSH - مساعدة"
+
+msgid "TuxedoSSH - Profiles"
+msgstr "TuxedoSSH - الملفات الشخصية"
+
+msgid "TuxedoSSH - SSH connections\n\n"
+msgstr "TuxedoSSH - اتصالات SSH\n\n"
+
+msgid "Unknown option: "
+msgstr "خيار غير معروف: "
+
+msgid "Unsupported backup format (version "
+msgstr "صيغة نسخة احتياطية غير مدعومة (الإصدار "
+
+msgid "Usage:\n"
+msgstr "الاستخدام:\n"
+
+msgid "User"
+msgstr "المستخدم"
+
+msgid "Warning: --password is visible in the process list.\n"
+msgstr "تحذير: --password مرئي في قائمة العمليات.\n"
+
+msgid "copy"
+msgstr "نسخ"
+
+msgid "invalid JSON block: "
+msgstr "كتلة JSON غير صالحة: "
+
+msgid "key"
+msgstr "مفتاح"
+
+msgid "libssh2_session_init failed"
+msgstr "فشل libssh2_session_init"
+
+msgid "the block must be a JSON object"
+msgstr "يجب أن تكون الكتلة كائن JSON"
+

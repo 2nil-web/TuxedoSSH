@@ -7,4 +7,14 @@ extern const unsigned char mo_fr[];
 extern const unsigned int mo_fr_size;
 extern const unsigned char mo_es[];
 extern const unsigned int mo_es_size;
+extern const unsigned char mo_de[];
+extern const unsigned int mo_de_size;
+extern const unsigned char mo_it[];
+extern const unsigned int mo_it_size;
+extern const unsigned char mo_pt[];
+extern const unsigned int mo_pt_size;
+extern const unsigned char mo_ar[];
+extern const unsigned int mo_ar_size;
+extern const unsigned char mo_zh[];
+extern const unsigned int mo_zh_size;
 } } // namespace tuxssh::i18n

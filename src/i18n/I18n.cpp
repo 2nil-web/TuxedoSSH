@@ -24,6 +24,11 @@ struct Catalog {
 Catalog catalogFor(const char* code) {
     if (std::strcmp(code, "fr") == 0) return {mo_fr, mo_fr_size};
     if (std::strcmp(code, "es") == 0) return {mo_es, mo_es_size};
+    if (std::strcmp(code, "de") == 0) return {mo_de, mo_de_size};
+    if (std::strcmp(code, "it") == 0) return {mo_it, mo_it_size};
+    if (std::strcmp(code, "pt") == 0) return {mo_pt, mo_pt_size};
+    if (std::strcmp(code, "ar") == 0) return {mo_ar, mo_ar_size};
+    if (std::strcmp(code, "zh") == 0) return {mo_zh, mo_zh_size};
     return {mo_en, mo_en_size};
 }
 
@@ -42,7 +47,14 @@ const char* languageFromEnvPart(const char* value) {
     if (!value || !*value) return nullptr;
     const std::string v = normalize(value);
     const std::string code = v.substr(0, 2);
-    if (code == "fr" || code == "es" || code == "en") return code == "fr" ? "fr" : (code == "es" ? "es" : "en");
+    if (code == "en") return "en";
+    if (code == "fr") return "fr";
+    if (code == "es") return "es";
+    if (code == "de") return "de";
+    if (code == "it") return "it";
+    if (code == "pt") return "pt";
+    if (code == "ar") return "ar";
+    if (code == "zh") return "zh";
     return nullptr;
 }
 
@@ -53,9 +65,14 @@ const char* languageFromWindowsLocale() {
     LANGID id = GetUserDefaultUILanguage();
     if (id == 0) id = LANGIDFROMLCID(GetUserDefaultLCID());
     switch (PRIMARYLANGID(id)) {
+        case LANG_ENGLISH: return "en";
         case LANG_FRENCH: return "fr";
         case LANG_SPANISH: return "es";
-        case LANG_ENGLISH: return "en";
+        case LANG_GERMAN: return "de";
+        case LANG_ITALIAN: return "it";
+        case LANG_PORTUGUESE: return "pt";
+        case LANG_ARABIC: return "ar";
+        case LANG_CHINESE: return "zh";
         default: return nullptr;
     }
 }
@@ -158,6 +175,11 @@ std::vector<LanguageInfo> availableLanguages() {
         {"en", "English"},
         {"fr", "Français"},
         {"es", "Español"},
+        {"de", "Deutsch"},
+        {"it", "Italiano"},
+        {"pt", "Português"},
+        {"ar", "العربية"},
+        {"zh", "中文"},
     };
 }
 

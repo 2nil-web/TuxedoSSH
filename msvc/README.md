@@ -14,12 +14,12 @@ nécessaires à côté de l'exécutable.
 Les profils, réglages et clés sont lus/écrits dans
 `%USERPROFILE%\.config\tuxssh\` (pas dans l'ancien dossier `tuxssh-pc`).
 
-L'interface est traduite en anglais, français et espagnol via des catalogues
-GNU gettext embarqués (`po/*.mo`). Le choix se fait dans `Réglages > Langue`
-(`Système`, `English`, `Français`, `Español`) et est enregistré dans
-`settings.json`. `Système` suit `TUXSSH_LANG`, `LANGUAGE`, `LC_ALL`,
-`LC_MESSAGES` ou `LANG`, puis la langue de l'interface Windows si aucune de ces
-variables n'est définie.
+L'interface est traduite en anglais, français, espagnol, allemand, italien,
+portugais, arabe et chinois via des catalogues GNU gettext embarqués
+(`po/*.mo`). Le choix se fait dans `Réglages > Langue` (`Système` ou l'une de ces
+langues) et est enregistré dans `settings.json`. `Système` suit `TUXSSH_LANG`,
+`LANGUAGE`, `LC_ALL`, `LC_MESSAGES` ou `LANG`, puis la langue de l'interface
+Windows si aucune de ces variables n'est définie.
 
 En ligne de commande, depuis un « Developer Command Prompt for VS » :
 

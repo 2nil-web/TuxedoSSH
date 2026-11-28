@@ -1,0 +1,386 @@
+# TuxedoSSH translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: TuxedoSSH 1.0\n"
+"Language: zh\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "  --key <file>                       Import/use a private key\n"
+msgstr "  --key <文件>                       导入/使用私钥\n"
+
+msgid "  --name <label>                     Session label\n"
+msgstr "  --name <标签>                      会话标签\n"
+
+msgid "  --password <password>              Password or passphrase\n"
+msgstr "  --password <密码>                  密码或口令\n"
+
+msgid "  --port <port>                      Port (override)\n"
+msgstr "  --port <端口>                      端口（覆盖）\n"
+
+msgid "  --profile <name|id>                 Profile to open (same as positional argument)\n"
+msgstr "  --profile <名称|ID>                 要打开的配置文件（同位置参数）\n"
+
+msgid "  --start <command>                  Command sent after connection\n\n"
+msgstr "  --start <命令>                     连接后发送的命令\n\n"
+
+msgid "  --user <user>                      User (override)\n"
+msgstr "  --user <用户>                      用户（覆盖）\n"
+
+msgid "  TUXSSH_SECRET=password tuxssh server\n"
+msgstr "  $TUXSSH_SECRET=密码 tuxssh 服务器\n"
+
+msgid "  [key]"
+msgstr "  [密钥]"
+
+msgid "  [password]"
+msgstr "  [密码]"
+
+msgid "  tuxssh                            Show saved profiles\n"
+msgstr "  tuxssh                            显示已保存的配置文件\n"
+
+msgid "  tuxssh --help                     Show this help\n\n"
+msgstr "  tuxssh --help                     显示此帮助\n\n"
+
+msgid "  tuxssh --list                     List saved profiles\n"
+msgstr "  tuxssh --list                     列出已保存的配置文件\n"
+
+msgid "  tuxssh <name|id>                   Open a saved profile and connect\n"
+msgstr "  tuxssh <名称|ID>                   打开已保存的配置文件并连接\n"
+
+msgid "  tuxssh host[:port]                Shorthand form (without user)\n"
+msgstr "  tuxssh host[:port]                简写形式（不含用户）\n"
+
+msgid "  tuxssh ssh://user@host[:port]     Direct connection (SSH URL)\n"
+msgstr "  tuxssh ssh://user@host[:port]     直接连接（SSH URL）\n"
+
+msgid "  tuxssh user@host[:port]           Shorthand form\n"
+msgstr "  tuxssh user@host[:port]           简写形式\n"
+
+msgid " characters)"
+msgstr " 个字符）"
+
+msgid "(unknown element: "
+msgstr "(未知元素："
+
+msgid "): update the application"
+msgstr "): 请更新应用程序"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "Auth"
+msgstr "认证"
+
+msgid "Authentication failed"
+msgstr "认证失败"
+
+msgid "Automatic return to Interpreted"
+msgstr "自动返回«已解释»"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Cannot connect to "
+msgstr "无法连接到 "
+
+msgid "Cannot import key '"
+msgstr "无法导入密钥«"
+
+msgid "Cannot open channel"
+msgstr "无法打开通道"
+
+msgid "Cannot read key file"
+msgstr "无法读取密钥文件"
+
+msgid "Cannot resolve host: "
+msgstr "无法解析主机："
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Confirm?"
+msgstr "确认？"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Connecting..."
+msgstr "正在连接..."
+
+msgid "Connection"
+msgstr "连接"
+
+msgid "Copies the mouse selection (Ctrl+C)"
+msgstr "复制鼠标选中的内容（Ctrl+C）"
+
+msgid "Copies the whole Raw tab (Ctrl+Shift+C)"
+msgstr "复制整个«原始»选项卡（Ctrl+Shift+C）"
+
+msgid "Copy all"
+msgstr "复制全部"
+
+msgid "Copy selection"
+msgstr "复制所选内容"
+
+msgid "Debug connection"
+msgstr "调试连接"
+
+msgid "Debug mode"
+msgstr "调试模式"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete this connection?"
+msgstr "删除此连接？"
+
+msgid "Disconnected"
+msgstr "未连接"
+
+msgid "Duplicate"
+msgstr "复制"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Edit connection"
+msgstr "编辑连接"
+
+msgid "Error: "
+msgstr "错误："
+
+msgid "Error: %s"
+msgstr "错误：%s"
+
+msgid "Give your SSH session a smart and fancy look !"
+msgstr "Give your SSH session a smart and fancy look !"
+
+msgid "Host"
+msgstr "主机"
+
+msgid "Host key rejected"
+msgstr "主机密钥被拒绝"
+
+msgid "Host, user and port (1-65535) are required."
+msgstr "必须提供主机、用户和端口（1-65535）。"
+
+msgid "Icon (emoji)"
+msgstr "图标（表情符号）"
+
+msgid "Icon color (-1=auto)"
+msgstr "图标颜色（-1=自动）"
+
+msgid "Import a private key"
+msgstr "导入私钥"
+
+msgid "Import a private key first."
+msgstr "请先导入私钥。"
+
+msgid "Import..."
+msgstr "导入..."
+
+msgid "Interpreted"
+msgstr "已解释"
+
+msgid "Invalid JSON block"
+msgstr "无效的 JSON 块"
+
+msgid "Invalid address: "
+msgstr "无效地址："
+
+msgid "Invalid key name"
+msgstr "无效的密钥名称"
+
+msgid "Invalid port: "
+msgstr "无效端口："
+
+msgid "JSON block ignored (too large: "
+msgstr "已忽略 JSON 块（过大："
+
+msgid "JSON idle delay (s, 0=never)"
+msgstr "JSON 空闲延迟（秒，0=从不）"
+
+msgid "Key file"
+msgstr "密钥文件"
+
+msgid "Key file missing"
+msgstr "密钥文件缺失"
+
+msgid "Key file too big"
+msgstr "密钥文件过大"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "Missing closing bracket in IPv6 address: "
+msgstr "IPv6 地址缺少右括号："
+
+msgid "Missing host: "
+msgstr "缺少主机："
+
+msgid "Missing value for "
+msgstr "缺少值："
+
+msgid "Name"
+msgstr "名称"
+
+msgid "New connection"
+msgstr "新建连接"
+
+msgid "No saved profiles."
+msgstr "没有已保存的配置文件。"
+
+msgid "Normal mode"
+msgstr "普通模式"
+
+msgid "Not a private key"
+msgstr "不是私钥"
+
+msgid "Nothing to copy"
+msgstr "没有可复制的内容"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "Only the ssh:// scheme is supported: "
+msgstr "仅支持 ssh:// 协议："
+
+msgid "Options:\n"
+msgstr "选项：\n"
+
+msgid "PTY columns"
+msgstr "PTY 列数"
+
+msgid "PTY request failed"
+msgstr "PTY 请求失败"
+
+msgid "Passphrase for the key:"
+msgstr "密钥口令："
+
+msgid "Password"
+msgstr "密码"
+
+msgid "Password:"
+msgstr "密码："
+
+msgid "Port"
+msgstr "端口"
+
+msgid "Private key"
+msgstr "私钥"
+
+msgid "Profile not found: "
+msgstr "找不到配置文件："
+
+msgid "Profile specified twice"
+msgstr "配置文件被指定两次"
+
+msgid "Raw"
+msgstr "原始"
+
+msgid "Raw copied to clipboard"
+msgstr "已将原始内容复制到剪贴板"
+
+msgid "Reconnect"
+msgstr "重新连接"
+
+msgid "SSH connections"
+msgstr "SSH 连接"
+
+msgid "SSH handshake failed"
+msgstr "SSH 握手失败"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Saved profiles:\n"
+msgstr "已保存的配置文件：\n"
+
+msgid "Select text with the mouse, then Ctrl+C"
+msgstr "用鼠标选择文本，然后按 Ctrl+C"
+
+msgid "Selection copied to clipboard"
+msgstr "已将所选内容复制到剪贴板"
+
+msgid "Send"
+msgstr "发送"
+
+msgid "Session closed"
+msgstr "会话已关闭"
+
+msgid "Session closed by the server"
+msgstr "服务器关闭了会话"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Shell request failed"
+msgstr "Shell 请求失败"
+
+msgid "Startup command"
+msgstr "启动命令"
+
+msgid "System"
+msgstr "系统"
+
+msgid "Terminal font size"
+msgstr "终端字体大小"
+
+msgid "The password can also be provided via TUXSSH_SECRET (recommended):\n"
+msgstr "也可以通过 $TUXSSH_SECRET 提供密码（推荐）：\n"
+
+msgid "This file is not a TuxedoSSH backup"
+msgstr "此文件不是 TuxedoSSH 备份"
+
+msgid "Too many arguments: "
+msgstr "参数过多："
+
+msgid "TuxedoSSH"
+msgstr "TuxedoSSH"
+
+msgid "TuxedoSSH - Error"
+msgstr "TuxedoSSH - 错误"
+
+msgid "TuxedoSSH - Help"
+msgstr "TuxedoSSH - 帮助"
+
+msgid "TuxedoSSH - Profiles"
+msgstr "TuxedoSSH - 配置文件"
+
+msgid "TuxedoSSH - SSH connections\n\n"
+msgstr "TuxedoSSH - SSH 连接\n\n"
+
+msgid "Unknown option: "
+msgstr "未知选项："
+
+msgid "Unsupported backup format (version "
+msgstr "不支持的备份格式（版本 "
+
+msgid "Usage:\n"
+msgstr "用法：\n"
+
+msgid "User"
+msgstr "用户"
+
+msgid "Warning: --password is visible in the process list.\n"
+msgstr "警告：--password 会在进程列表中可见。\n"
+
+msgid "copy"
+msgstr "复制"
+
+msgid "invalid JSON block: "
+msgstr "无效的 JSON 块："
+
+msgid "key"
+msgstr "密钥"
+
+msgid "libssh2_session_init failed"
+msgstr "libssh2_session_init 失败"
+
+msgid "the block must be a JSON object"
+msgstr "该块必须是 JSON 对象"
+
