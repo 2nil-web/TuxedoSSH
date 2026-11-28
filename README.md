@@ -2,7 +2,7 @@
 
 **Give your SSH session a smart and fancy look !**
 
-*If you want the Android version, for Linux or Windows, [go there](https://github.com/2nil-web/TuxedoSSH).*
+*If you want the Android Smartphone version, [go there](https://github.com/2nil-web/TuxedoSSH-for-Android).*
 
 ![TuxedoSSH](SmartTuxSSH.png "TuxedoSSH")
 
