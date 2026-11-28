@@ -16,6 +16,15 @@
     <Filter Include="src\ui">
       <UniqueIdentifier>{4DAF9160-2E57-42B4-C308-91A23D4E5F67}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\i18n">
+      <UniqueIdentifier>{6FC1A382-4E68-43C7-B0A9-A23B4C5D6E7F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="po">
+      <UniqueIdentifier>{70D2B493-5F79-44D8-C1BA-B34C5D6E7F80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tools">
+      <UniqueIdentifier>{81E3C5A4-608A-45E9-D2CB-C45D6E7F8091}</UniqueIdentifier>
+    </Filter>
     <Filter Include="msvc">
       <UniqueIdentifier>{5EB0A271-3F68-43C5-D419-A2B34E5F6078}</UniqueIdentifier>
     </Filter>
@@ -34,6 +43,8 @@
     <ClCompile Include="src\core\Terminal.cpp"><Filter>src\core</Filter></ClCompile>
     <ClCompile Include="src\core\Widgets.cpp"><Filter>src\core</Filter></ClCompile>
     <ClCompile Include="src\data\Store.cpp"><Filter>src\data</Filter></ClCompile>
+    <ClCompile Include="src\i18n\catalog_data.cpp"><Filter>src\i18n</Filter></ClCompile>
+    <ClCompile Include="src\i18n\I18n.cpp"><Filter>src\i18n</Filter></ClCompile>
     <ClCompile Include="src\ssh\SshTransport.cpp"><Filter>src\ssh</Filter></ClCompile>
     <ClCompile Include="src\ui\App.cpp"><Filter>src\ui</Filter></ClCompile>
     <ClCompile Include="src\ui\AppIcon.cpp"><Filter>src\ui</Filter></ClCompile>
@@ -45,7 +56,7 @@
     <ClCompile Include="src\ui\WidgetRender.cpp"><Filter>src\ui</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="msvc\SshMask.rc"><Filter>msvc</Filter></ResourceCompile>
+    <ResourceCompile Include="msvc\TuxedoSSH.rc"><Filter>msvc</Filter></ResourceCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\Backup.h"><Filter>src\core</Filter></ClInclude>
@@ -60,6 +71,8 @@
     <ClInclude Include="src\core\Terminal.h"><Filter>src\core</Filter></ClInclude>
     <ClInclude Include="src\core\Widgets.h"><Filter>src\core</Filter></ClInclude>
     <ClInclude Include="src\data\Store.h"><Filter>src\data</Filter></ClInclude>
+    <ClInclude Include="src\i18n\catalog_data.h"><Filter>src\i18n</Filter></ClInclude>
+    <ClInclude Include="src\i18n\I18n.h"><Filter>src\i18n</Filter></ClInclude>
     <ClInclude Include="src\ssh\SshTransport.h"><Filter>src\ssh</Filter></ClInclude>
     <ClInclude Include="src\ui\App.h"><Filter>src\ui</Filter></ClInclude>
     <ClInclude Include="src\ui\AppIcon.h"><Filter>src\ui</Filter></ClInclude>
@@ -72,13 +85,22 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="msvc\README.md"><Filter>msvc</Filter></None>
-    <None Include="msvc\SshMask.props"><Filter>msvc</Filter></None>
+    <None Include="msvc\TuxedoSSH.props"><Filter>msvc</Filter></None>
     <None Include="msvc\resource.h"><Filter>msvc</Filter></None>
     <None Include="msvc\appicon.ico"><Filter>msvc</Filter></None>
     <None Include="msvc\include\libssh2.h"><Filter>msvc</Filter></None>
     <None Include="msvc\include\openssl\sha.h"><Filter>msvc</Filter></None>
     <None Include="msvc\lib\libssh2.lib"><Filter>msvc</Filter></None>
     <None Include="msvc\lib\libcrypto_static.lib"><Filter>msvc</Filter></None>
-    <None Include="SshMask.svg" />
+    <None Include="SmartTuxSSH.png" />
+    <None Include="po\tuxssh.pot"><Filter>po</Filter></None>
+    <None Include="po\en.po"><Filter>po</Filter></None>
+    <None Include="po\fr.po"><Filter>po</Filter></None>
+    <None Include="po\es.po"><Filter>po</Filter></None>
+    <None Include="po\en.mo"><Filter>po</Filter></None>
+    <None Include="po\fr.mo"><Filter>po</Filter></None>
+    <None Include="po\es.mo"><Filter>po</Filter></None>
+    <None Include="tools\extract-messages.ps1"><Filter>tools</Filter></None>
+    <None Include="tools\build-catalogs.ps1"><Filter>tools</Filter></None>
   </ItemGroup>
 </Project>

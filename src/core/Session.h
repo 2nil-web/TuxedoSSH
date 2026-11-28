@@ -2,6 +2,7 @@
 #include "core/StreamParser.h"
 #include "core/Terminal.h"
 #include "core/Widgets.h"
+#include "i18n/I18n.h"
 #include <functional>
 #include <map>
 #include <mutex>
@@ -45,10 +46,10 @@ private:
 };
 
 struct CoreText {
-    std::function<std::string(int)> blockTooLarge = [](int n){ return "JSON block ignored (too large: " + std::to_string(n) + " characters)"; };
-    std::function<std::string(const std::string&)> invalidBlockLog = [](const std::string& d){ return "invalid JSON block: " + d; };
-    std::string invalidBlockTitle = "Invalid JSON block";
-    std::string mustBeObject = "the block must be a JSON object";
+    std::function<std::string(int)> blockTooLarge = [](int n){ return std::string(_("JSON block ignored (too large: ")) + std::to_string(n) + _(" characters)"); };
+    std::function<std::string(const std::string&)> invalidBlockLog = [](const std::string& d){ return std::string(_("invalid JSON block: ")) + d; };
+    std::string invalidBlockTitle = _("Invalid JSON block");
+    std::string mustBeObject = _("the block must be a JSON object");
 };
 
 class SessionModel {

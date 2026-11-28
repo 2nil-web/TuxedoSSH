@@ -138,7 +138,7 @@ WidgetPtr WidgetParser::parse(const JsonObjectOrdered& m) {
 }
 
 std::string Responses::hello() {
-    JsonObjectOrdered o; o.items = {{"event","hello"},{"app","SshMask"},{"protocol",(long long)PROTOCOL}};
+    JsonObjectOrdered o; o.items = {{"event","hello"},{"app","TuxedoSSH"},{"protocol",(long long)PROTOCOL}};
     return Json::write(o) + "\n";
 }
 std::string Responses::click(const std::string& screenId, const std::string& buttonId, const JsonValue& values) {

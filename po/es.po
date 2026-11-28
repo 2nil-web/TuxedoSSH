@@ -1,0 +1,380 @@
+# TuxedoSSH translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: TuxedoSSH 1.0\n"
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Give your SSH session a smart and fancy look !"
+msgstr "Give your SSH session a smart and fancy look !"
+
+msgid "  --key <file>                       Import/use a private key\n"
+msgstr "  --key <archivo>                       Importar/usar una clave privada\n"
+
+msgid "  --name <label>                     Session label\n"
+msgstr "  --name <etiqueta>                     Etiqueta de la sesión\n"
+
+msgid "  --password <password>              Password or passphrase\n"
+msgstr "  --password <contraseña>              Contraseña o frase de paso\n"
+
+msgid "  --port <port>                      Port (override)\n"
+msgstr "  --port <puerto>                      Puerto (sobrescritura)\n"
+
+msgid "  --profile <name|id>                 Profile to open (same as positional argument)\n"
+msgstr "  --profile <nombre|id>                 Perfil a abrir (equivalente al argumento posicional)\n"
+
+msgid "  --start <command>                  Command sent after connection\n\n"
+msgstr "  --start <comando>                  Comando enviado tras la conexión\n\n"
+
+msgid "  --user <user>                      User (override)\n"
+msgstr "  --user <usuario>                      Usuario (sobrescritura)\n"
+
+msgid "  TUXSSH_SECRET=password tuxssh server\n"
+msgstr "  TUXSSH_SECRET=contraseña tuxssh servidor\n"
+
+msgid "  [key]"
+msgstr "  [clave]"
+
+msgid "  [password]"
+msgstr "  [contraseña]"
+
+msgid "  tuxssh                            Show saved profiles\n"
+msgstr "  tuxssh                            Mostrar perfiles guardados\n"
+
+msgid "  tuxssh --help                     Show this help\n\n"
+msgstr "  tuxssh --help                     Mostrar esta ayuda\n\n"
+
+msgid "  tuxssh --list                     List saved profiles\n"
+msgstr "  tuxssh --list                     Listar perfiles guardados\n"
+
+msgid "  tuxssh <name|id>                   Open a saved profile and connect\n"
+msgstr "  tuxssh <nombre|id>                   Abrir un perfil guardado y conectarse\n"
+
+msgid "  tuxssh host[:port]                Shorthand form (without user)\n"
+msgstr "  tuxssh host[:port]                Forma abreviada (sin usuario)\n"
+
+msgid "  tuxssh ssh://user@host[:port]     Direct connection (SSH URL)\n"
+msgstr "  tuxssh ssh://user@host[:port]     Conexión directa (URL SSH)\n"
+
+msgid "  tuxssh user@host[:port]           Shorthand form\n"
+msgstr "  tuxssh user@host[:port]           Forma abreviada\n"
+
+msgid " characters)"
+msgstr " caracteres)"
+
+msgid "(unknown element: "
+msgstr "(elemento desconocido: "
+
+msgid "): update the application"
+msgstr "): actualice la aplicación"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Auth"
+msgstr "Autenticación"
+
+msgid "Authentication failed"
+msgstr "Fallo de autenticación"
+
+msgid "Automatic return to Interpreted"
+msgstr "Volver automáticamente a Interpretado"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Cannot connect to "
+msgstr "No se puede conectar a "
+
+msgid "Cannot import key '"
+msgstr "No se puede importar la clave '"
+
+msgid "Cannot open channel"
+msgstr "No se puede abrir el canal"
+
+msgid "Cannot read key file"
+msgstr "No se puede leer el archivo de clave"
+
+msgid "Cannot resolve host: "
+msgstr "No se puede resolver el host: "
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Confirm?"
+msgstr "¿Confirmar?"
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Connected"
+msgstr "Conectado"
+
+msgid "Connecting..."
+msgstr "Conectando..."
+
+msgid "Connection"
+msgstr "Conexión"
+
+msgid "Copies the mouse selection (Ctrl+C)"
+msgstr "Copia la selección del ratón (Ctrl+C)"
+
+msgid "Copies the whole Raw tab (Ctrl+Shift+C)"
+msgstr "Copia toda la pestaña Bruto (Ctrl+Mayús+C)"
+
+msgid "Copy all"
+msgstr "Copiar todo"
+
+msgid "Copy selection"
+msgstr "Copiar selección"
+
+msgid "Debug connection"
+msgstr "Depurar conexión"
+
+msgid "Debug mode"
+msgstr "Modo depuración"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Delete this connection?"
+msgstr "¿Eliminar esta conexión?"
+
+msgid "Disconnected"
+msgstr "Desconectado"
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Edit connection"
+msgstr "Editar conexión"
+
+msgid "Error: "
+msgstr "Error: "
+
+msgid "Error: %s"
+msgstr "Error: %s"
+
+msgid "Host"
+msgstr "Host"
+
+msgid "Host key rejected"
+msgstr "Clave de host rechazada"
+
+msgid "Host, user and port (1-65535) are required."
+msgstr "Se requieren host, usuario y puerto (1-65535)."
+
+msgid "Icon (emoji)"
+msgstr "Icono (emoji)"
+
+msgid "Icon color (-1=auto)"
+msgstr "Color del icono (-1=auto)"
+
+msgid "Import a private key"
+msgstr "Importar una clave privada"
+
+msgid "Import a private key first."
+msgstr "Importe primero una clave privada."
+
+msgid "Import..."
+msgstr "Importar..."
+
+msgid "Interpreted"
+msgstr "Interpretado"
+
+msgid "Invalid JSON block"
+msgstr "Bloque JSON no válido"
+
+msgid "Invalid address: "
+msgstr "Dirección no válida: "
+
+msgid "Invalid key name"
+msgstr "Nombre de clave no válido"
+
+msgid "Invalid port: "
+msgstr "Puerto no válido: "
+
+msgid "JSON block ignored (too large: "
+msgstr "Bloque JSON ignorado (demasiado grande: "
+
+msgid "JSON idle delay (s, 0=never)"
+msgstr "Retardo sin JSON (s, 0=nunca)"
+
+msgid "Key file"
+msgstr "Archivo de clave"
+
+msgid "Key file missing"
+msgstr "Falta el archivo de clave"
+
+msgid "Key file too big"
+msgstr "El archivo de clave es demasiado grande"
+
+msgid "Missing closing bracket in IPv6 address: "
+msgstr "Falta el corchete de cierre en la dirección IPv6: "
+
+msgid "Missing host: "
+msgstr "Falta el host: "
+
+msgid "Missing value for "
+msgstr "Falta el valor para "
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "New connection"
+msgstr "Nueva conexión"
+
+msgid "No saved profiles."
+msgstr "No hay perfiles guardados."
+
+msgid "Normal mode"
+msgstr "Modo normal"
+
+msgid "Not a private key"
+msgstr "No es una clave privada"
+
+msgid "Nothing to copy"
+msgstr "Nada que copiar"
+
+msgid "OK"
+msgstr "Aceptar"
+
+msgid "Only the ssh:// scheme is supported: "
+msgstr "Solo se admite el esquema ssh://: "
+
+msgid "Options:\n"
+msgstr "Opciones:\n"
+
+msgid "PTY columns"
+msgstr "Columnas PTY"
+
+msgid "PTY request failed"
+msgstr "Fallo en la solicitud de PTY"
+
+msgid "Passphrase for the key:"
+msgstr "Frase de paso de la clave:"
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "Password:"
+msgstr "Contraseña:"
+
+msgid "Port"
+msgstr "Puerto"
+
+msgid "Private key"
+msgstr "Clave privada"
+
+msgid "Profile not found: "
+msgstr "Perfil no encontrado: "
+
+msgid "Profile specified twice"
+msgstr "Perfil especificado dos veces"
+
+msgid "Raw"
+msgstr "Bruto"
+
+msgid "Raw copied to clipboard"
+msgstr "Bruto copiado al portapapeles"
+
+msgid "Reconnect"
+msgstr "Reconectar"
+
+msgid "SSH connections"
+msgstr "Conexiones SSH"
+
+msgid "SSH handshake failed"
+msgstr "Fallo en la negociación SSH"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Saved profiles:\n"
+msgstr "Perfiles guardados:\n"
+
+msgid "Select text with the mouse, then Ctrl+C"
+msgstr "Seleccione texto con el ratón y pulse Ctrl+C"
+
+msgid "Selection copied to clipboard"
+msgstr "Selección copiada al portapapeles"
+
+msgid "Send"
+msgstr "Enviar"
+
+msgid "Session closed"
+msgstr "Sesión cerrada"
+
+msgid "Session closed by the server"
+msgstr "Sesión cerrada por el servidor"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Shell request failed"
+msgstr "Fallo en la solicitud de shell"
+
+msgid "Startup command"
+msgstr "Comando de inicio"
+
+msgid "Terminal font size"
+msgstr "Tamaño de la fuente del terminal"
+
+msgid "The password can also be provided via TUXSSH_SECRET (recommended):\n"
+msgstr "La contraseña también puede proporcionarse mediante TUXSSH_SECRET (recomendado):\n"
+
+msgid "This file is not a TuxedoSSH backup"
+msgstr "Este archivo no es una copia de seguridad de TuxedoSSH"
+
+msgid "Too many arguments: "
+msgstr "Demasiados argumentos: "
+
+msgid "TuxedoSSH"
+msgstr "TuxedoSSH"
+
+msgid "TuxedoSSH - Error"
+msgstr "TuxedoSSH - Error"
+
+msgid "TuxedoSSH - Help"
+msgstr "TuxedoSSH - Ayuda"
+
+msgid "TuxedoSSH - Profiles"
+msgstr "TuxedoSSH - Perfiles"
+
+msgid "TuxedoSSH - SSH connections\n\n"
+msgstr "TuxedoSSH - conexiones SSH\n\n"
+
+msgid "Unknown option: "
+msgstr "Opción desconocida: "
+
+msgid "Unsupported backup format (version "
+msgstr "Formato de copia de seguridad no admitido (versión "
+
+msgid "Usage:\n"
+msgstr "Uso:\n"
+
+msgid "User"
+msgstr "Usuario"
+
+msgid "Warning: --password is visible in the process list.\n"
+msgstr "Aviso: --password es visible en la lista de procesos.\n"
+
+msgid "copy"
+msgstr "copia"
+
+msgid "invalid JSON block: "
+msgstr "bloque JSON no válido: "
+
+msgid "key"
+msgstr "clave"
+
+msgid "libssh2_session_init failed"
+msgstr "fallo de libssh2_session_init"
+
+msgid "the block must be a JSON object"
+msgstr "el bloque debe ser un objeto JSON"
+

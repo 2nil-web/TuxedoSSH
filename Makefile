@@ -37,21 +37,22 @@ endif
 
 SRCDIR := src
 OBJDIR := build
-TARGET := sshmask$(TARGET_EXT)
+TARGET := tuxssh$(TARGET_EXT)
 
 # L'icône est embarquée dans l'exécutable sur toutes les plateformes :
-# - Windows : ressources PE (ICO + SVG) compilées avec windres ;
-# - Linux   : objet ELF contenant le SVG, généré avec "ld -r -b binary".
+# - Windows : ressources PE (ICO + PNG) compilées avec windres ;
+# - Linux   : objet ELF contenant le PNG, généré avec "ld -r -b binary".
+#             Les symboles générés sont _binary_SmartTuxSSH_png_start/end.
 ifeq ($(WINDOWS_BUILD),1)
-  CXXFLAGS += -DSSHMASK_EMBEDDED_SVG -I.
+  CXXFLAGS += -DTUXSSH_EMBEDDED_PNG -I.
   WINDRES ?= windres
-  RES_SRC := msvc/SshMask.rc
+  RES_SRC := msvc/TuxedoSSH.rc
   RES_OBJ := $(OBJDIR)/appicon_res.o
   RES_OBJS := $(RES_OBJ)
 else
-  CXXFLAGS += -DSSHMASK_EMBEDDED_SVG
-  SVG_OBJ := $(OBJDIR)/sshmask_svg.o
-  RES_OBJS := $(SVG_OBJ)
+  CXXFLAGS += -DTUXSSH_EMBEDDED_PNG
+  PNG_OBJ := $(OBJDIR)/tuxssh_png.o
+  RES_OBJS := $(PNG_OBJ)
 endif
 
 SOURCES := $(shell find $(SRCDIR) -name '*.cpp' | sort)
@@ -66,13 +67,13 @@ $(TARGET): $(OBJECTS) $(RES_OBJS)
 	$(LINK.cc) $(OBJECTS) $(RES_OBJS) $(LOADLIBES) $(LDLIBS) -o $@
 
 ifneq ($(RES_OBJ),)
-$(RES_OBJ): $(RES_SRC) msvc/resource.h msvc/appicon.ico SshMask.svg
+$(RES_OBJ): $(RES_SRC) msvc/resource.h msvc/appicon.ico SmartTuxSSH.png
 	@mkdir -p $(dir $@)
 	$(WINDRES) -O coff -I. -i $< -o $@
 endif
 
-ifneq ($(SVG_OBJ),)
-$(SVG_OBJ): SshMask.svg
+ifneq ($(PNG_OBJ),)
+$(PNG_OBJ): SmartTuxSSH.png
 	@mkdir -p $(dir $@)
 	$(LD) -r -b binary -o $@ $<
 endif

@@ -1,4 +1,5 @@
 #include "ui/SessionWindow.h"
+#include "i18n/I18n.h"
 #include "ui/WidgetRender.h"
 #include "ui/WindowLimits.h"
 #include "core/KeyFormat.h"
@@ -161,7 +162,7 @@ std::string screenSignature(const sm::Screen& sc) {
 // la commande de démarrage (utile pour les connexions inline sans nom).
 std::string connectionTitle(const sm::Profile& p) {
     if (!p.name.empty()) return p.name;
-    std::string title = p.host.empty() ? "Connexion" : p.host;
+    std::string title = p.host.empty() ? _("Connection") : p.host;
     if (!p.startCommand.empty()) {
         title += " - ";
         title += p.startCommand;
@@ -209,10 +210,10 @@ SessionWindow::SessionWindow(App& app, sm::Profile profile, bool debugLaunch)
     host->onRightClick = [this]{ if (debugMenu_) debugMenu_->popup(); };
     win_ = host;
 
-    statusBox_ = new Fl_Box(10,10,W-20,25,"Déconnecté");
+    statusBox_ = new Fl_Box(10,10,W-20,25,_("Disconnected"));
     statusBox_->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-    btnReconnect_ = new Fl_Button(W-230,10,110,25,"Reconnecter"); btnReconnect_->callback(cbReconnect,this); btnReconnect_->deactivate();
-    btnClose_ = new Fl_Button(W-110,10,100,25,"Fermer"); btnClose_->callback(cbClose,this);
+    btnReconnect_ = new Fl_Button(W-230,10,110,25,_("Reconnect")); btnReconnect_->callback(cbReconnect,this); btnReconnect_->deactivate();
+    btnClose_ = new Fl_Button(W-110,10,100,25,_("Close")); btnClose_->callback(cbClose,this);
 
     // Vue « normale » : uniquement l'onglet Interprété, sans barre d'onglets.
     normalView_ = new Fl_Group(10,40,W-20,H-90);
@@ -222,7 +223,7 @@ SessionWindow::SessionWindow(App& app, sm::Profile profile, bool debugLaunch)
 
     tabs_ = new Fl_Tabs(10,40,W-20,H-90);
     tabs_->color(windowBackground());
-    interpGroup_ = new Fl_Group(10,65,W-20,H-115,"Interprété");
+    interpGroup_ = new Fl_Group(10,65,W-20,H-115,_("Interpreted"));
     interpGroup_->clip_children(1);
     interpGroup_->color(windowBackground());
     interpScroll_ = new InterpScroll(10,65,W-20,H-115);
@@ -241,19 +242,19 @@ SessionWindow::SessionWindow(App& app, sm::Profile profile, bool debugLaunch)
     interpGroup_->end();
     interpGroup_->resizable(interpScroll_);
 
-    rawGroup_ = new Fl_Group(10,65,W-20,H-115,"Brut");
+    rawGroup_ = new Fl_Group(10,65,W-20,H-115,_("Raw"));
     rawGroup_->color(windowBackground());
-    btnCopySel_ = new Fl_Button(10,65,150,24,"Copier la sélection");
+    btnCopySel_ = new Fl_Button(10,65,150,24,_("Copy selection"));
     btnCopySel_->callback(cbCopySel,this);
-    btnCopySel_->tooltip("Copie la sélection souris (Ctrl+C)");
-    btnCopyAll_ = new Fl_Button(166,65,105,24,"Tout copier");
+    btnCopySel_->tooltip(_("Copies the mouse selection (Ctrl+C)"));
+    btnCopyAll_ = new Fl_Button(166,65,105,24,_("Copy all"));
     btnCopyAll_->callback(cbCopyAll,this);
-    btnCopyAll_->tooltip("Copie tout l'onglet Brut (Ctrl+Maj+C)");
+    btnCopyAll_->tooltip(_("Copies the whole Raw tab (Ctrl+Shift+C)"));
     terminal_ = new RawTerminal(10,65+RAW_TOOLBAR_H,W-20,H-115-RAW_TOOLBAR_H);
     terminal_->ansi(true);
     terminal_->textfont(FL_COURIER);
     terminal_->textsize(app.settings().fontSize);
-    terminal_->tooltip("Sélectionnez du texte avec la souris, puis Ctrl+C");
+    terminal_->tooltip(_("Select text with the mouse, then Ctrl+C"));
     terminal_->scrollbar->hide(); // affiché seulement s'il y a du scrollback
     terminal_->onCopy = [this](bool all){ copyRaw(all); };
     rawGroup_->end();
@@ -266,12 +267,12 @@ SessionWindow::SessionWindow(App& app, sm::Profile profile, bool debugLaunch)
     input_ = new Fl_Input(10,H-45,W-120,30);
     input_->when(FL_WHEN_ENTER_KEY_ALWAYS);
     input_->callback(cbSend, this);
-    btnSend_ = new Fl_Button(W-105,H-45,95,30,"Envoyer"); btnSend_->callback(cbSend,this);
+    btnSend_ = new Fl_Button(W-105,H-45,95,30,_("Send")); btnSend_->callback(cbSend,this);
 
     // Menu contextuel (clic droit) : « Mode debug » / « Mode normal ».
     debugMenu_ = new Fl_Menu_Button(0,0,0,0);
     debugMenu_->type(Fl_Menu_Button::POPUP3);
-    debugMenu_->add("Mode debug", 0, cbDebugMenu, this);
+    debugMenu_->add(_("Debug mode"), 0, cbDebugMenu, this);
     // Fl_Menu_::add() garde le tableau dans un buffer global tant que
     // menu_end() n'est pas appelé. Le rendre privé évite qu'une seconde
     // fenêtre réutilise ce buffer et double-libère ses chaînes.
@@ -389,7 +390,7 @@ void SessionWindow::applyViewMode() {
     // replace() libère l'ancienne chaîne allouée par add(). Une affectation
     // directe de Fl_Menu_Item::label() provoquerait un free() sur un littéral.
     if (debugMenu_ && debugMenu_->size() > 0)
-        debugMenu_->replace(0, debugMode_ ? "Mode normal" : "Mode debug");
+        debugMenu_->replace(0, debugMode_ ? _("Normal mode") : _("Debug mode"));
 
     interpScroll_->damage(FL_DAMAGE_ALL);
     win_->redraw();
@@ -422,7 +423,7 @@ void SessionWindow::startConnection(const std::string& secret) {
     resetInterpreted();
     running = true;
     connected = false;
-    setStatus("Connexion...");
+    setStatus(_("Connecting..."));
     readerThread = std::thread([this, secret]{ connectThread(secret); });
 }
 
@@ -457,7 +458,7 @@ void SessionWindow::connectThread(std::string secret) {
         model->onConnected();
         { std::lock_guard<std::mutex> lk(uiMtx); snapDirty = true; pendingSnap = model->snapshot(); }
         auto* okCtx = new AwakeCtx{this, alive_};
-        Fl::awake([](void*v){ auto*c=(AwakeCtx*)v; if (*c->alive) { c->win->setStatus("Connecté"); c->win->btnReconnect_->deactivate(); } delete c; }, okCtx);
+        Fl::awake([](void*v){ auto*c=(AwakeCtx*)v; if (*c->alive) { c->win->setStatus(_("Connected")); c->win->btnReconnect_->deactivate(); } delete c; }, okCtx);
 
         if (!profile.startCommand.empty()) {
             std::this_thread::sleep_for(std::chrono::milliseconds(300));
@@ -486,7 +487,7 @@ void SessionWindow::connectThread(std::string secret) {
             if (ticks % 200 == 0) transport->keepAlive();
         }
         auto* closedCtx = new AwakeCtx{this, alive_};
-        Fl::awake([](void*v){ auto*c=(AwakeCtx*)v; if (*c->alive) { c->win->setStatus("Session fermée"); c->win->btnReconnect_->activate(); c->win->connected=false; } delete c; }, closedCtx);
+        Fl::awake([](void*v){ auto*c=(AwakeCtx*)v; if (*c->alive) { c->win->setStatus(_("Session closed")); c->win->btnReconnect_->activate(); c->win->connected=false; } delete c; }, closedCtx);
     } catch (const std::exception& e) {
         std::string msg = e.what();
         (void)0;
@@ -494,7 +495,7 @@ void SessionWindow::connectThread(std::string secret) {
         struct Msg { SessionWindow* s; std::shared_ptr<bool> alive; std::string m; };
         auto* m = new Msg{this, alive_, msg};
         Fl::awake([](void*v){ auto*m=(Msg*)v; if (*m->alive) {
-                                  m->s->setStatus("Erreur: "+m->m); m->s->btnReconnect_->activate();
+                                  m->s->setStatus(std::string(_("Error: "))+m->m); m->s->btnReconnect_->activate();
                                   if (m->s->autoSwitchView_ && !m->s->debugLaunch_) m->s->setDebugMode(true);
                               } delete m; }, m);
     }
@@ -514,7 +515,7 @@ void SessionWindow::uiTickCb(void* v) {
     if (s->model->consumeDirty()) dirty = true;
     int ef = s->exitFlag.exchange(0);
     if (ef == 2) { s->closeWindow(); return; }
-    if (ef == 1) { s->stopConnection(); s->setStatus("Session fermée par le serveur"); s->btnReconnect_->activate(); }
+    if (ef == 1) { s->stopConnection(); s->setStatus(_("Session closed by the server")); s->btnReconnect_->activate(); }
 
     if (dirty) {
         sm::UiSnapshot snap;
@@ -676,10 +677,10 @@ void SessionWindow::copyRaw(bool all) {
         for (const auto& line : renderedRawLines) { text += line; text += '\n'; }
         copiedAll = true;
     }
-    if (text.empty()) { setStatus("Rien à copier"); return; }
+    if (text.empty()) { setStatus(_("Nothing to copy")); return; }
     Fl::copy(text.c_str(), static_cast<int>(text.size()), 1);
-    setStatus(copiedAll ? "Brut copié dans le presse-papiers"
-                        : "Sélection copiée dans le presse-papiers");
+    setStatus(copiedAll ? _("Raw copied to clipboard")
+                        : _("Selection copied to clipboard"));
 }
 
 void SessionWindow::cbSend(Fl_Widget*, void* v) {

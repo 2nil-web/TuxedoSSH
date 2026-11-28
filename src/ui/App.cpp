@@ -1,4 +1,5 @@
 #include "ui/App.h"
+#include "i18n/I18n.h"
 #include "ui/Cli.h"
 #include "ui/ProfilesWindow.h"
 #include "ui/SessionWindow.h"
@@ -98,7 +99,7 @@ void App::duplicateProfile(const std::string& id) {
     // gen id
     static std::mt19937_64 rng{std::random_device{}()};
     static const char* hex="0123456789abcdef"; np.id.assign(32,'0'); for(int i=0;i<32;i++) np.id[i]=hex[rng()%16];
-    np.name = sm::Naming::copyName(src.displayName(), names, "copie");
+    np.name = sm::Naming::copyName(src.displayName(), names, _("copy"));
     if (!src.keyFile.empty()) {
         np.keyFile = store_.duplicateKey(src.keyFile);
         if (np.keyFile.empty()) np.keyLabel.clear();
@@ -114,8 +115,8 @@ static std::string askSecret(const std::string& title, const std::string& label,
     Fl_Window win(420, 140, title.c_str());
     Fl_Box lbl(10,10,400,25,label.c_str()); lbl.align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
     Fl_Secret_Input in(10,40,400,30);
-    Fl_Button cancel(210,85,95,30,"Annuler");
-    Fl_Button go(315,85,95,30,"Connecter");
+    Fl_Button cancel(210,85,95,30,_("Cancel"));
+    Fl_Button go(315,85,95,30,_("Connect"));
     std::string result;
     cancel.callback([](Fl_Widget*,void*w){((Fl_Window*)w)->hide();},&win);
     struct C{Fl_Window* w; Fl_Secret_Input* i; std::string* r; bool* ok;};
@@ -134,7 +135,7 @@ bool App::acquireSecret(const sm::Profile& p, const std::string& supplied,
         return true;
     }
     // Permet d'éviter de faire apparaître le secret dans la liste des processus.
-    if (const char* env = std::getenv("SSHMASK_SECRET")) {
+    if (const char* env = std::getenv("TUXSSH_SECRET")) {
         if (*env) {
             out = env;
             return true;
@@ -149,7 +150,7 @@ bool App::acquireSecret(const sm::Profile& p, const std::string& supplied,
     if (!needs) return true;
 
     bool ok = false;
-    out = askSecret(p.displayName(), p.useKey ? "Phrase secrète de la clé :" : "Mot de passe :", ok);
+    out = askSecret(p.displayName(), p.useKey ? _("Passphrase for the key:") : _("Password:"), ok);
     return ok;
 }
 
@@ -179,8 +180,8 @@ bool App::launch(const LaunchRequest& request) {
             LaunchRequest err;
             err.kind = LaunchRequest::Kind::Error;
             err.error = true;
-            err.message = std::string("Impossible d'importer la clé '") + request.keyPath +
-                          "' : " + e.what();
+            err.message = std::string(_("Cannot import key '")) + request.keyPath +
+                          "': " + e.what();
             showCliMessage(err);
             return false;
         }

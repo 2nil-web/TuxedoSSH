@@ -1,4 +1,5 @@
 #include "ui/WidgetRender.h"
+#include "i18n/I18n.h"
 #include "ui/WindowLimits.h"
 #include "core/Base64.h"
 #include <FL/Fl_Box.H>
@@ -25,8 +26,8 @@ struct BtnData { std::shared_ptr<sm::ButtonW> btn; ButtonCb cb; sm::SessionModel
 static void btnCb(Fl_Widget*, void* u) {
     auto* d = (BtnData*)u;
     if (d->btn->confirm) {
-        std::string msg = d->btn->confirm->empty() ? "Confirmer ?" : *d->btn->confirm;
-        if (fl_choice("%s", "Annuler", "OK", nullptr, msg.c_str()) != 1) return;
+        std::string msg = d->btn->confirm->empty() ? _("Confirm?") : *d->btn->confirm;
+        if (fl_choice("%s", _("Cancel"), _("OK"), nullptr, msg.c_str()) != 1) return;
     }
     d->cb(d->btn);
 }
@@ -208,7 +209,7 @@ int renderScreen(Fl_Group* /*parent*/, const sm::Screen& screen, int x, int y, i
             if (pw->fraction) pr->value(*pw->fraction); else { pr->value(0); }
             curY += 28;
         } else if (auto uw = std::dynamic_pointer_cast<sm::UnknownW>(w)) {
-            std::string lbl = "(élément inconnu: " + uw->type + ")";
+            std::string lbl = std::string(_("(unknown element: ")) + uw->type + ")";
             auto* b=new Fl_Box(x+pad,curY,innerW,22); b->copy_label(lbl.c_str()); b->labelcolor(FL_DARK2); b->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
             curY += 26;
         } else {

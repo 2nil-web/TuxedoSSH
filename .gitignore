@@ -1,0 +1,8 @@
+/build/
+/build-dbg/
+/build-asan/
+/x64/
+/.vs/
+*.vcxproj.user
+/tuxssh
+*.exe

@@ -14,7 +14,7 @@
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{C1D6E3A8-4B27-4F0A-9E51-7A2D8F3B6C04}</ProjectGuid>
-    <RootNamespace>SshMaskFltk</RootNamespace>
+    <RootNamespace>TuxedoSSH</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -34,24 +34,24 @@
   <ImportGroup Label="ExtensionSettings" />
   <ImportGroup Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <Import Project="msvc\SshMask.props" />
+    <Import Project="msvc\TuxedoSSH.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)x64\Debug\</OutDir>
     <IntDir>$(SolutionDir)x64\Debug\obj\</IntDir>
-    <TargetName>sshmask</TargetName>
+    <TargetName>tuxssh</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)x64\Release\</OutDir>
     <IntDir>$(SolutionDir)x64\Release\obj\</IntDir>
-    <TargetName>sshmask</TargetName>
+    <TargetName>tuxssh</TargetName>
   </PropertyGroup>
-  <!-- Dépendances de la ressource : une modification de l'ICO, du SVG ou de resource.h
-       déclenche la recompilation de msvc\SshMask.rc. -->
+  <!-- Dépendances de la ressource : une modification de l'ICO, du PNG ou de resource.h
+       déclenche la recompilation de msvc\TuxedoSSH.rc. -->
   <ItemDefinitionGroup>
     <ResourceCompile>
-      <AdditionalDependencies>$(ProjectDir)msvc\appicon.ico;$(ProjectDir)SshMask.svg;$(ProjectDir)msvc\resource.h;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(ProjectDir)msvc\appicon.ico;$(ProjectDir)SmartTuxSSH.png;$(ProjectDir)msvc\resource.h;%(AdditionalDependencies)</AdditionalDependencies>
     </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -60,7 +60,7 @@
       <SDLCheck>true</SDLCheck>
       <!-- Les libs statiques libssh2/OpenSSL sont compilées avec la CRT release (/MD) :
            la configuration Debug utilise donc aussi /MD, avec informations de debug. -->
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;NOMINMAX;WIN32;_WIN64;_WINDOWS;SSHMASK_EMBEDDED_SVG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;NOMINMAX;WIN32;_WIN64;_WINDOWS;TUXSSH_EMBEDDED_PNG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)src;$(FLTK_ROOT)\include;$(ProjectDir)msvc\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -80,7 +80,7 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;NOMINMAX;WIN32;_WIN64;_WINDOWS;NDEBUG;SSHMASK_EMBEDDED_SVG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;NOMINMAX;WIN32;_WIN64;_WINDOWS;NDEBUG;TUXSSH_EMBEDDED_PNG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)src;$(FLTK_ROOT)\include;$(ProjectDir)msvc\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -100,7 +100,7 @@
       <AdditionalDependencies>fltk_images.lib;fltk_png.lib;fltk_jpeg.lib;fltk_z.lib;fltk.lib;libssh2.lib;libcrypto_static.lib;gdiplus.lib;ole32.lib;uuid.lib;comctl32.lib;ws2_32.lib;winspool.lib;crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
-  <!-- libssh2/OpenSSL sont statiques et l'icône (ICO + SVG) est une ressource
+  <!-- libssh2/OpenSSL sont statiques et l'icône (ICO + PNG) est une ressource
        du binaire : aucun événement post-build n'est nécessaire. -->
   <ItemGroup>
     <ClCompile Include="src\core\Backup.cpp" />
@@ -115,6 +115,8 @@
     <ClCompile Include="src\core\Terminal.cpp" />
     <ClCompile Include="src\core\Widgets.cpp" />
     <ClCompile Include="src\data\Store.cpp" />
+    <ClCompile Include="src\i18n\catalog_data.cpp" />
+    <ClCompile Include="src\i18n\I18n.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\ssh\SshTransport.cpp" />
     <ClCompile Include="src\ui\App.cpp" />
@@ -127,7 +129,7 @@
     <ClCompile Include="src\ui\WidgetRender.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="msvc\SshMask.rc" />
+    <ResourceCompile Include="msvc\TuxedoSSH.rc" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\Backup.h" />
@@ -142,6 +144,8 @@
     <ClInclude Include="src\core\Terminal.h" />
     <ClInclude Include="src\core\Widgets.h" />
     <ClInclude Include="src\data\Store.h" />
+    <ClInclude Include="src\i18n\catalog_data.h" />
+    <ClInclude Include="src\i18n\I18n.h" />
     <ClInclude Include="src\ssh\SshTransport.h" />
     <ClInclude Include="src\ui\App.h" />
     <ClInclude Include="src\ui\AppIcon.h" />
@@ -155,14 +159,23 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="msvc\README.md" />
-    <None Include="msvc\SshMask.props" />
+    <None Include="msvc\TuxedoSSH.props" />
     <None Include="msvc\resource.h" />
     <None Include="msvc\appicon.ico" />
     <None Include="msvc\include\libssh2.h" />
     <None Include="msvc\include\openssl\sha.h" />
     <None Include="msvc\lib\libssh2.lib" />
     <None Include="msvc\lib\libcrypto_static.lib" />
-    <None Include="SshMask.svg" />
+    <None Include="SmartTuxSSH.png" />
+    <None Include="po\tuxssh.pot" />
+    <None Include="po\en.po" />
+    <None Include="po\fr.po" />
+    <None Include="po\es.po" />
+    <None Include="po\en.mo" />
+    <None Include="po\fr.mo" />
+    <None Include="po\es.mo" />
+    <None Include="tools\extract-messages.ps1" />
+    <None Include="tools\build-catalogs.ps1" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

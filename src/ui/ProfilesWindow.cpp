@@ -1,4 +1,5 @@
 #include "ui/ProfilesWindow.h"
+#include "i18n/I18n.h"
 #include "ui/WindowLimits.h"
 #include "ui/ProfileEditDialog.h"
 #include "ui/SettingsDialog.h"
@@ -14,26 +15,30 @@ ProfilesWindow::ProfilesWindow(App& app) : app(app) {
                         savedPos_.w >= kMinWindowWidth && savedPos_.h >= kMinWindowHeight;
     int W = useSavedSize ? savedPos_.w : 720;
     int H = useSavedSize ? savedPos_.h : 480;
-    win_ = new Fl_Window(W, H, "SshMask");
+    win_ = new Fl_Window(W, H, "TuxedoSSH");
     win_->color(windowBackground());
     win_->size_range(kMinWindowWidth, kMinWindowHeight);
 
     int y = 10;
-    auto* title = new Fl_Box(10, y, 200, 30, "Connexions SSH");
+    auto* title = new Fl_Box(10, y, 240, 24, _("SSH connections"));
     title->labelfont(FL_BOLD); title->labelsize(18); title->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-    btnSet = new Fl_Button(600, y, 110, 30, "Réglages"); btnSet->callback(cbSet, this);
-    y += 40;
-    list_ = new Fl_Hold_Browser(10, y, 700, 360);
+    auto* slogan = new Fl_Box(10, y + 26, 480, 18,
+                              _("Give your SSH session a smart and fancy look !"));
+    slogan->labelsize(12); slogan->labelcolor(FL_DARK2);
+    slogan->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    btnSet = new Fl_Button(600, y, 110, 30, _("Settings")); btnSet->callback(cbSet, this);
+    y += 52;
+    list_ = new Fl_Hold_Browser(10, y, 700, 350);
     list_->color(windowBackground());
     list_->callback(cbDbl, this);
     list_->when(FL_WHEN_CHANGED | FL_WHEN_RELEASE_ALWAYS);
-    y += 370;
-    btnConn = new Fl_Button(10, y, 110, 30, "Connecter"); btnConn->callback(cbConn, this);
-    btnDebug = new Fl_Button(128, y, 160, 30, "Debugger connexion"); btnDebug->callback(cbDebug, this);
-    btnAdd = new Fl_Button(296, y, 90, 30, "Ajouter"); btnAdd->callback(cbAdd, this);
-    btnEdit = new Fl_Button(394, y, 90, 30, "Modifier"); btnEdit->callback(cbEdit, this);
-    btnDup = new Fl_Button(492, y, 90, 30, "Dupliquer"); btnDup->callback(cbDup, this);
-    btnDel = new Fl_Button(590, y, 90, 30, "Supprimer"); btnDel->callback(cbDel, this);
+    y += 360;
+    btnConn = new Fl_Button(10, y, 110, 30, _("Connect")); btnConn->callback(cbConn, this);
+    btnDebug = new Fl_Button(128, y, 160, 30, _("Debug connection")); btnDebug->callback(cbDebug, this);
+    btnAdd = new Fl_Button(296, y, 90, 30, _("Add")); btnAdd->callback(cbAdd, this);
+    btnEdit = new Fl_Button(394, y, 90, 30, _("Edit")); btnEdit->callback(cbEdit, this);
+    btnDup = new Fl_Button(492, y, 90, 30, _("Duplicate")); btnDup->callback(cbDup, this);
+    btnDel = new Fl_Button(590, y, 90, 30, _("Delete")); btnDel->callback(cbDel, this);
     win_->end();
     win_->resizable(list_);
     win_->callback([](Fl_Widget*, void* v){ auto* self=(ProfilesWindow*)v; if (Fl::event()==FL_SHORTCUT && Fl::event_key()==FL_Escape) return; self->hide(); }, this);
@@ -60,7 +65,8 @@ void ProfilesWindow::refresh() {
     std::string sel = selectedId();
     list_->clear();
     for (auto& p : app.profiles()) {
-        std::string line = p.displayName() + "  —  " + p.address() + (p.useKey ? "  [clé]" : "  [mdp]");
+        std::string line = p.displayName() + "  —  " + p.address() +
+                           (p.useKey ? _("  [key]") : _("  [password]"));
         if (!p.startCommand.empty()) line += "  ▶ " + p.startCommand;
         list_->add(line.c_str());
     }
@@ -80,7 +86,7 @@ void ProfilesWindow::cbEdit(Fl_Widget*, void* v){ auto* s=(ProfilesWindow*)v; au
 void ProfilesWindow::cbDup(Fl_Widget*, void* v){ auto* s=(ProfilesWindow*)v; auto id=s->selectedId(); if(id.empty())return; s->app.duplicateProfile(id); s->refresh(); }
 void ProfilesWindow::cbDel(Fl_Widget*, void* v){
     auto* s=(ProfilesWindow*)v; auto id=s->selectedId(); if(id.empty())return;
-    if (fl_choice("Supprimer cette connexion ?", "Annuler", "Supprimer", nullptr)==1) { s->app.deleteProfile(id); s->refresh(); }
+    if (fl_choice(_("Delete this connection?"), _("Cancel"), _("Delete"), nullptr)==1) { s->app.deleteProfile(id); s->refresh(); }
 }
 void ProfilesWindow::cbConn(Fl_Widget*, void* v){ auto* s=(ProfilesWindow*)v; auto id=s->selectedId(); if(id.empty())return; s->app.connectProfile(id); }
 void ProfilesWindow::cbDebug(Fl_Widget*, void* v){ auto* s=(ProfilesWindow*)v; auto id=s->selectedId(); if(id.empty())return; s->app.connectProfile(id, true); }

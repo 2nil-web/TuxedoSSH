@@ -1,4 +1,5 @@
 #include "ssh/SshTransport.h"
+#include "i18n/I18n.h"
 #include "core/Base64.h"
 #include <libssh2.h>
 #include <cstring>
@@ -47,7 +48,7 @@ static SOCKET connectTcp(const std::string& host, int port) {
     addrinfo hints{}; hints.ai_family = AF_UNSPEC; hints.ai_socktype = SOCK_STREAM;
     addrinfo* res = nullptr;
     std::string ps = std::to_string(port);
-    if (getaddrinfo(host.c_str(), ps.c_str(), &hints, &res) != 0) throw std::runtime_error("Cannot resolve host: " + host);
+    if (getaddrinfo(host.c_str(), ps.c_str(), &hints, &res) != 0) throw std::runtime_error(std::string(_("Cannot resolve host: ")) + host);
     SOCKET s = INVALID_SOCKET;
     for (auto* p = res; p; p = p->ai_next) {
         s = ::socket(p->ai_family, p->ai_socktype, p->ai_protocol);
@@ -74,7 +75,7 @@ static SOCKET connectTcp(const std::string& host, int port) {
         break;
     }
     freeaddrinfo(res);
-    if (s == INVALID_SOCKET) throw std::runtime_error("Cannot connect to " + host + ":" + std::to_string(port));
+    if (s == INVALID_SOCKET) throw std::runtime_error(std::string(_("Cannot connect to ")) + host + ":" + std::to_string(port));
     return s;
 }
 
@@ -90,9 +91,9 @@ std::string SshTransport::hostKeyFingerprint() {
 void SshTransport::open() {
     sock = connectTcp(host, port);
     session = libssh2_session_init();
-    if (!session) { cleanup(); throw std::runtime_error("libssh2_session_init failed"); }
+    if (!session) { cleanup(); throw std::runtime_error(_("libssh2_session_init failed")); }
     libssh2_session_set_blocking(session, 1);
-    if (libssh2_session_handshake(session, sock)) { cleanup(); throw std::runtime_error("SSH handshake failed"); }
+    if (libssh2_session_handshake(session, sock)) { cleanup(); throw std::runtime_error(_("SSH handshake failed")); }
 
     // host key verification
     size_t hklen = 0; int hktype = 0;
@@ -108,7 +109,7 @@ void SshTransport::open() {
     // We'll encode key as algo + base64 for comparison via a simple approach: pass raw in info? Simpler: store raw in a field.
     // Adjust: include raw key base64 in algorithm field hack? Better extend HostKeyInfo. For now verifier gets fp.
     (void)hk; (void)hklen;
-    if (verifyHostKey && !verifyHostKey(info)) { cleanup(); throw std::runtime_error("Host key rejected"); }
+    if (verifyHostKey && !verifyHostKey(info)) { cleanup(); throw std::runtime_error(_("Host key rejected")); }
 
     // auth
     bool authed = false;
@@ -138,17 +139,17 @@ void SshTransport::open() {
     }
     if (!authed) {
         char* msg = nullptr; libssh2_session_last_error(session, &msg, nullptr, 0);
-        std::string err = msg ? msg : "Authentication failed";
+        std::string err = msg ? msg : _("Authentication failed");
         cleanup();
         throw std::runtime_error(err);
     }
 
     channel = libssh2_channel_open_session(session);
-    if (!channel) { cleanup(); throw std::runtime_error("Cannot open channel"); }
+    if (!channel) { cleanup(); throw std::runtime_error(_("Cannot open channel")); }
     if (libssh2_channel_request_pty_ex(channel, "xterm-256color", 15, nullptr, 0, cols, rows, 0, 0)) {
-        cleanup(); throw std::runtime_error("PTY request failed");
+        cleanup(); throw std::runtime_error(_("PTY request failed"));
     }
-    if (libssh2_channel_shell(channel)) { cleanup(); throw std::runtime_error("Shell request failed"); }
+    if (libssh2_channel_shell(channel)) { cleanup(); throw std::runtime_error(_("Shell request failed")); }
     libssh2_session_set_blocking(session, 0);
 }
 

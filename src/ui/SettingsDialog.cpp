@@ -1,4 +1,5 @@
 #include "ui/SettingsDialog.h"
+#include "i18n/I18n.h"
 #include <FL/Fl_Window.H>
 #include <FL/Fl_Int_Input.H>
 #include <FL/Fl_Check_Button.H>
@@ -12,14 +13,14 @@ namespace smui {
 SettingsDialog::SettingsDialog(App& app):app(app){}
 void SettingsDialog::show() {
     sm::Settings s = app.settings();
-    Fl_Window win(420,260,"Réglages");
+    Fl_Window win(420,260,_("Settings"));
     int y=10,lh=28,lbl=220,fx=240,fw=160;
     auto L=[&](int yy,const char* t){ auto* b=new Fl_Box(10,yy,lbl,lh,t); b->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE); };
-    L(y,"Délai sans JSON (s, 0=jamais)"); Fl_Int_Input inDelay(fx,y,fw,lh); auto d=std::to_string(s.autoSwitchSeconds); inDelay.value(d.c_str()); y+=36;
-    L(y,"Retour auto sur Interprété"); Fl_Check_Button ckRet(fx,y,fw,lh); ckRet.value(s.returnOnJson?1:0); y+=36;
-    L(y,"Taille police terminal"); Fl_Int_Input inFont(fx,y,fw,lh); auto f=std::to_string(s.fontSize); inFont.value(f.c_str()); y+=36;
-    L(y,"Colonnes PTY"); Fl_Int_Input inCols(fx,y,fw,lh); auto c=std::to_string(s.ptyCols); inCols.value(c.c_str()); y+=50;
-    Fl_Button btnCancel(fx-110,y,100,30,"Annuler"); Fl_Button btnSave(fx,y,100,30,"Enregistrer");
+    L(y,_("JSON idle delay (s, 0=never)")); Fl_Int_Input inDelay(fx,y,fw,lh); auto d=std::to_string(s.autoSwitchSeconds); inDelay.value(d.c_str()); y+=36;
+    L(y,_("Automatic return to Interpreted")); Fl_Check_Button ckRet(fx,y,fw,lh); ckRet.value(s.returnOnJson?1:0); y+=36;
+    L(y,_("Terminal font size")); Fl_Int_Input inFont(fx,y,fw,lh); auto f=std::to_string(s.fontSize); inFont.value(f.c_str()); y+=36;
+    L(y,_("PTY columns")); Fl_Int_Input inCols(fx,y,fw,lh); auto c=std::to_string(s.ptyCols); inCols.value(c.c_str()); y+=50;
+    Fl_Button btnCancel(fx-110,y,100,30,_("Cancel")); Fl_Button btnSave(fx,y,100,30,_("Save"));
     btnCancel.callback([](Fl_Widget*,void*w){((Fl_Window*)w)->hide();},&win);
     struct Ctx{Fl_Window* win; App* app; Fl_Int_Input *d,*f,*c; Fl_Check_Button* r;};
     Ctx ctx{&win,&app,&inDelay,&inFont,&inCols,&ckRet};

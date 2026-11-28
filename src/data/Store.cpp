@@ -1,4 +1,5 @@
 #include "data/Store.h"
+#include "i18n/I18n.h"
 #include "core/Backup.h"
 #include "core/IconStyle.h"
 #include <algorithm>
@@ -23,7 +24,7 @@ static std::string homeDir() {
 }
 
 Store::Store(std::string dir) {
-    if (dir.empty()) dir = (fs::path(homeDir()) / ".config" / "sshmask").string();
+    if (dir.empty()) dir = (fs::path(homeDir()) / ".config" / "tuxssh").string();
     baseDir = dir;
     fs::create_directories(baseDir);
     fs::create_directories(keysDir());
@@ -175,21 +176,21 @@ void Store::saveKnownHost(const std::string& hostPort, const std::string& value)
 
 std::pair<std::string,std::string> Store::importKeyFile(const std::string& path) {
     std::string data = readFile(path);
-    if (data.empty()) throw std::runtime_error("Cannot read key file");
-    if (data.size() > 65536) throw std::runtime_error("Key file too big");
-    if (data.find("PRIVATE KEY") == std::string::npos) throw std::runtime_error("Not a private key");
+    if (data.empty()) throw std::runtime_error(_("Cannot read key file"));
+    if (data.size() > 65536) throw std::runtime_error(_("Key file too big"));
+    if (data.find("PRIVATE KEY") == std::string::npos) throw std::runtime_error(_("Not a private key"));
     std::string name = genId();
     writeFile(keysDir() + "/" + name, data);
     std::string label = fs::path(path).filename().string();
-    if (label.empty()) label = "key";
+    if (label.empty()) label = _("key");
     return {name, label};
 }
 
 std::string Store::readKey(const std::string& name) {
-    if (name.find('/')!=std::string::npos || name.find('\\')!=std::string::npos) throw std::runtime_error("invalid key name");
+    if (name.find('/')!=std::string::npos || name.find('\\')!=std::string::npos) throw std::runtime_error(_("Invalid key name"));
     std::string p = keysDir() + "/" + name;
     std::string d = readFile(p);
-    if (d.empty()) throw std::runtime_error("Key file missing");
+    if (d.empty()) throw std::runtime_error(_("Key file missing"));
     return d;
 }
 void Store::deleteKey(const std::string& name) {

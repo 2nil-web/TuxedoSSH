@@ -8,8 +8,8 @@ namespace smui {
 constexpr int kMinWindowWidth = 64;
 constexpr int kMinWindowHeight = 32;
 
-// Fond des fenêtres SshMask : gris clair, identique pour la fenêtre des
-// profils et pour les fenêtres de connexion.
+// TuxedoSSH window background: light grey, identical for the profile window
+// and for connection windows.
 inline Fl_Color windowBackground() { return fl_rgb_color(0xee, 0xee, 0xee); }
 
 // Séparateurs des écrans rendus : nettement plus foncés que le fond.

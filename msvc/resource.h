@@ -1,8 +1,8 @@
-// Identifiants des ressources Windows intégrées à sshmask.exe.
-#ifndef SSHMASK_RESOURCE_H
-#define SSHMASK_RESOURCE_H
+// Identifiants des ressources Windows intégrées à tuxssh.exe.
+#ifndef TUXSSH_RESOURCE_H
+#define TUXSSH_RESOURCE_H
 
 #define IDI_APP_ICON   1
-#define IDR_APP_SVG  101
+#define IDR_APP_PNG  101
 
-#endif // SSHMASK_RESOURCE_H
+#endif // TUXSSH_RESOURCE_H

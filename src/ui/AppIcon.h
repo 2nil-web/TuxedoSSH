@@ -2,8 +2,8 @@
 
 namespace smui {
 
-// Installe SshMask.svg comme icône par défaut des fenêtres de l'application.
-// À appeler avant la création des fenêtres.
+// Installs SmartTuxSSH.png as the default icon for application windows.
+// Must be called before any window is created.
 void installAppIcon();
 
 } // namespace smui

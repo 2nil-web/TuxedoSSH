@@ -1,4 +1,5 @@
 #include "ui/Cli.h"
+#include "i18n/I18n.h"
 #if defined(_WIN32)
 #  include "ui/WindowLimits.h"
 #  include <FL/Fl.H>
@@ -38,32 +39,33 @@ LaunchRequest makeError(std::string message) {
 }
 
 std::string usageText() {
-    return
-        "SshMask - connexions SSH\n\n"
-        "Usage :\n"
-        "  sshmask                            Afficher la liste des profils\n"
-        "  sshmask <nom|id>                   Ouvrir un profil enregistré et se connecter\n"
-        "  sshmask ssh://user@host[:port]     Connexion directe (URL SSH)\n"
-        "  sshmask user@host[:port]           Forme abrégée\n"
-        "  sshmask host[:port]                Forme abrégée (sans utilisateur)\n"
-        "  sshmask --list                     Lister les profils enregistrés\n"
-        "  sshmask --help                     Afficher cette aide\n\n"
-        "Options :\n"
-        "  --profile <nom|id>                 Profil à ouvrir (équivalent du paramètre positionnel)\n"
-        "  --user <user>                      Utilisateur (surcharge)\n"
-        "  --port <port>                      Port (surcharge)\n"
-        "  --key <fichier>                    Importer/utiliser une clé privée\n"
-        "  --password <mdp>                   Mot de passe ou phrase secrète\n"
-        "  --name <libellé>                   Libellé de la session\n"
-        "  --start <commande>                 Commande envoyée après connexion\n\n"
-        "Le mot de passe peut aussi être fourni via SSHMASK_SECRET (recommandé) :\n"
-        "  SSHMASK_SECRET=mdp sshmask serveur\n"
-        "Attention : --password est visible dans la liste des processus.\n";
+    std::string s;
+    s += _("TuxedoSSH - SSH connections\n\n");
+    s += _("Usage:\n");
+    s += _("  tuxssh                            Show saved profiles\n");
+    s += _("  tuxssh <name|id>                   Open a saved profile and connect\n");
+    s += _("  tuxssh ssh://user@host[:port]     Direct connection (SSH URL)\n");
+    s += _("  tuxssh user@host[:port]           Shorthand form\n");
+    s += _("  tuxssh host[:port]                Shorthand form (without user)\n");
+    s += _("  tuxssh --list                     List saved profiles\n");
+    s += _("  tuxssh --help                     Show this help\n\n");
+    s += _("Options:\n");
+    s += _("  --profile <name|id>                 Profile to open (same as positional argument)\n");
+    s += _("  --user <user>                      User (override)\n");
+    s += _("  --port <port>                      Port (override)\n");
+    s += _("  --key <file>                       Import/use a private key\n");
+    s += _("  --password <password>              Password or passphrase\n");
+    s += _("  --name <label>                     Session label\n");
+    s += _("  --start <command>                  Command sent after connection\n\n");
+    s += _("The password can also be provided via TUXSSH_SECRET (recommended):\n");
+    s += _("  TUXSSH_SECRET=password tuxssh server\n");
+    s += _("Warning: --password is visible in the process list.\n");
+    return s;
 }
 
 std::string listText(const std::vector<sm::Profile>& profiles) {
-    if (profiles.empty()) return "Aucun profil enregistré.";
-    std::string s = "Profils enregistrés :\n";
+    if (profiles.empty()) return _("No saved profiles.");
+    std::string s = _("Saved profiles:\n");
     for (const auto& p : profiles) {
         s += "  - " + p.displayName() + "  [" + p.id + "]  " + p.address() + "\n";
     }
@@ -94,7 +96,7 @@ bool parseTarget(const std::string& input, sm::Profile& p, std::string& error) {
     if (s.rfind("ssh://", 0) == 0) {
         s.erase(0, 6);
     } else if (s.find("://") != std::string::npos) {
-        error = "Seul le schéma ssh:// est pris en charge : " + input;
+        error = std::string(_("Only the ssh:// scheme is supported: ")) + input;
         return false;
     }
 
@@ -111,13 +113,13 @@ bool parseTarget(const std::string& input, sm::Profile& p, std::string& error) {
     if (!hostPort.empty() && hostPort.front() == '[') {
         const std::size_t close = hostPort.find(']');
         if (close == std::string::npos) {
-            error = "Crochet fermant manquant dans l'adresse IPv6 : " + input;
+            error = std::string(_("Missing closing bracket in IPv6 address: ")) + input;
             return false;
         }
         host = hostPort.substr(1, close - 1);
         if (close + 1 < hostPort.size()) {
             if (hostPort[close + 1] != ':') {
-                error = "Adresse invalide : " + input;
+                error = std::string(_("Invalid address: ")) + input;
                 return false;
             }
             portText = hostPort.substr(close + 2);
@@ -133,12 +135,12 @@ bool parseTarget(const std::string& input, sm::Profile& p, std::string& error) {
     }
 
     if (host.empty()) {
-        error = "Hôte manquant : " + input;
+        error = std::string(_("Missing host: ")) + input;
         return false;
     }
     int port = 22;
     if (!portText.empty() && !parsePort(portText, port)) {
-        error = "Port invalide : " + portText;
+        error = std::string(_("Invalid port: ")) + portText;
         return false;
     }
 
@@ -160,7 +162,7 @@ bool parseTarget(const std::string& input, sm::Profile& p, std::string& error) {
 bool nextValue(const std::vector<std::string>& args, std::size_t& i,
                const std::string& option, std::string& value, std::string& error) {
     if (i + 1 >= args.size()) {
-        error = "Valeur manquante pour " + option;
+        error = std::string(_("Missing value for ")) + option;
         return false;
     }
     value = args[++i];
@@ -187,7 +189,7 @@ LaunchRequest parseCommandLine(int argc, char** argv, const std::vector<sm::Prof
         if (!endOfOptions && arg == "--") { endOfOptions = true; continue; }
         if (endOfOptions || arg.empty() || arg.front() != '-') {
             if (!targetSet) { target = arg; targetSet = true; }
-            else return makeError("Trop d'arguments : " + arg);
+            else return makeError(std::string(_("Too many arguments: ")) + arg);
             continue;
         }
 
@@ -206,7 +208,7 @@ LaunchRequest parseCommandLine(int argc, char** argv, const std::vector<sm::Prof
         std::string error;
         if (arg == "--profile" || arg == "-P") {
             if (!nextValue(args, i, arg, value, error)) return makeError(error);
-            if (targetSet) return makeError("Profil spécifié deux fois");
+            if (targetSet) return makeError(_("Profile specified twice"));
             target = value;
             targetSet = true;
             explicitProfile = true;
@@ -235,7 +237,7 @@ LaunchRequest parseCommandLine(int argc, char** argv, const std::vector<sm::Prof
             startOverride = value;
             startSet = true;
         } else {
-            return makeError("Option inconnue : " + arg);
+            return makeError(std::string(_("Unknown option: ")) + arg);
         }
     }
 
@@ -249,7 +251,7 @@ LaunchRequest parseCommandLine(int argc, char** argv, const std::vector<sm::Prof
         if (matchProfile(p, target)) { matched = &p; break; }
     }
     if (explicitProfile && !matched) {
-        return makeError("Profil introuvable : " + target);
+        return makeError(std::string(_("Profile not found: ")) + target);
     }
 
     if (matched) {
@@ -265,7 +267,7 @@ LaunchRequest parseCommandLine(int argc, char** argv, const std::vector<sm::Prof
     if (userSet) request.profile.user = userOverride;
     if (portSet) {
         int port = 0;
-        if (!parsePort(portOverride, port)) return makeError("Port invalide : " + portOverride);
+        if (!parsePort(portOverride, port)) return makeError(std::string(_("Invalid port: ")) + portOverride);
         request.profile.port = port;
     }
     if (nameSet) request.profile.name = nameOverride;
@@ -282,11 +284,11 @@ void showCliMessage(const LaunchRequest& request) {
     // L'application est une interface graphique : pas de console attachée.
     // Une fenêtre texte scrollable affiche l'intégralité du message (l'aide
     // peut être longue) au lieu du petit dialogue fl_message.
-    const char* title = "SshMask";
+    const char* title = _("TuxedoSSH");
     switch (request.kind) {
-    case LaunchRequest::Kind::Help:  title = "SshMask - Aide"; break;
-    case LaunchRequest::Kind::List:  title = "SshMask - Profils"; break;
-    case LaunchRequest::Kind::Error: title = "SshMask - Erreur"; break;
+    case LaunchRequest::Kind::Help:  title = _("TuxedoSSH - Help"); break;
+    case LaunchRequest::Kind::List:  title = _("TuxedoSSH - Profiles"); break;
+    case LaunchRequest::Kind::Error: title = _("TuxedoSSH - Error"); break;
     default: break;
     }
 
@@ -302,7 +304,7 @@ void showCliMessage(const LaunchRequest& request) {
     text.textsize(14);
     text.wrap_mode(Fl_Text_Display::WRAP_AT_BOUNDS, 0);
 
-    Fl_Button ok(710, 560, 100, 30, "OK");
+    Fl_Button ok(710, 560, 100, 30, _("OK"));
     ok.callback([](Fl_Widget*, void* w) { static_cast<Fl_Window*>(w)->hide(); }, &win);
 
     int sx = 0, sy = 0, sw = 820, sh = 600;

@@ -1,5 +1,6 @@
 #include <FL/Fl.H>
 #include <FL/fl_ask.H>
+#include "i18n/I18n.h"
 #include "ui/App.h"
 #include "ui/AppIcon.h"
 #include <cstdlib>
@@ -19,6 +20,7 @@ static int escapeDispatch(int event, Fl_Window* window) {
 }
 
 int main(int argc, char** argv) {
+    tuxssh::i18n::init();
     Fl::scheme("gtk+");
     Fl::screen_scale(0, 1.0f);
     Fl::event_dispatch(escapeDispatch);

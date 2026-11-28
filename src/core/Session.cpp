@@ -69,7 +69,7 @@ FeedResult SessionModel::feed(const char* data, int n) {
     for (auto& e : events) {
         if (auto t = std::get_if<StreamText>(&e)) terminal.write(t->text);
         else if (auto b = std::get_if<StreamBlock>(&e)) handleBlock(b->json, r.replies, r.resetScreens);
-        else if (auto o = std::get_if<StreamOverflow>(&e)) terminal.write("\r\n[SshMask] " + text.blockTooLarge(o->size) + "\r\n");
+        else if (auto o = std::get_if<StreamOverflow>(&e)) terminal.write("\r\n[TuxedoSSH] " + text.blockTooLarge(o->size) + "\r\n");
     }
     dirty = true;
     version++;
@@ -133,7 +133,7 @@ void SessionModel::handleBlock(const std::string& json, std::vector<std::string>
 }
 
 void SessionModel::reportInvalid(const std::string& msg, const std::string& json) {
-    terminal.write("\r\n[SshMask] " + text.invalidBlockLog(msg) + "\r\n");
+    terminal.write("\r\n[TuxedoSSH] " + text.invalidBlockLog(msg) + "\r\n");
     std::string snippet = json.size() > 300 ? json.substr(0,300) + "…" : json;
     bool isNew = (findScreen("_erreur") == nullptr);
     Screen s; s.id = "_erreur"; s.title = text.invalidBlockTitle;

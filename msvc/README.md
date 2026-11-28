@@ -2,29 +2,33 @@
 
 ## Utilisation
 
-1. Ouvrir `SshMaskFltk.sln` dans Visual Studio (testé avec VS 2026, toolset v145).
+1. Ouvrir `TuxedoSSH.sln` dans Visual Studio (testé avec VS 2026, toolset v145).
 2. Choisir la configuration `Release` ou `Debug` avec la plateforme `x64`.
 3. `Générer > Générer la solution` (ou `F7`).
 
-Le résultat est dans `x64\Release\` (ou `x64\Debug\`) : `sshmask.exe` seul.
-L'icône Windows (ICO) et le SVG utilisé par FLTK sont **intégrés au binaire** :
-aucune DLL libssh2 / OpenSSL / zlib et aucun fichier `SshMask.svg` ne sont
+Le résultat est dans `x64\Release\` (ou `x64\Debug\`) : `tuxssh.exe` seul.
+L'icône Windows (ICO) et le PNG utilisé par FLTK sont **intégrés au binaire** :
+aucune DLL libssh2 / OpenSSL / zlib et aucun fichier `SmartTuxSSH.png` ne sont
 nécessaires à côté de l'exécutable.
 
 Les profils, réglages et clés sont lus/écrits dans
-`%USERPROFILE%\.config\sshmask\` (pas dans l'ancien dossier `sshmask-pc`).
+`%USERPROFILE%\.config\tuxssh\` (pas dans l'ancien dossier `tuxssh-pc`).
+
+L'interface est traduite en anglais, français et espagnol via des catalogues
+GNU gettext embarqués (`po/*.mo`) ; la langue suit `TUXSSH_LANG`, `LANGUAGE`,
+`LC_ALL`, `LC_MESSAGES` ou `LANG`.
 
 En ligne de commande, depuis un « Developer Command Prompt for VS » :
 
 ```bat
-msbuild SshMaskFltk.sln /p:Configuration=Release /p:Platform=x64 /m
+msbuild TuxedoSSH.sln /p:Configuration=Release /p:Platform=x64 /m
 ```
 
 L'exécutable accepte aussi une connexion en paramètre, par exemple :
 
 ```bat
-x64\Release\sshmask.exe "Prod"
-x64\Release\sshmask.exe ssh://alice@srv.example:2222 --password secret
+x64\Release\tuxssh.exe "Prod"
+x64\Release\tuxssh.exe ssh://alice@srv.example:2222 --password secret
 ```
 
 `--help` et `--list` s'affichent dans une fenêtre FLTK scrollable contenant
@@ -46,7 +50,7 @@ les bibliothèques FLTK release : seul le niveau d'optimisation change.
 
 ## Ce que contient `msvc/`
 
-- `SshMask.props` : chemins par défaut (surchargeables).
+- `TuxedoSSH.props` : chemins par défaut (surchargeables).
 - `include/libssh2.h` : en-tête public libssh2 (copié de MSYS2 1.11.1, licence BSD incluse).
   Les en-têtes MSYS2 ne peuvent pas être inclus directement car ils écrasent
   `corecrt.h` / `winnt.h` de MSVC.
@@ -54,12 +58,15 @@ les bibliothèques FLTK release : seul le niveau d'optimisation change.
   seule fonction OpenSSL utilisée par le code.
 - `lib/libssh2.lib` : libssh2 1.11.1 statique (backend OpenSSL, compression zlib désactivée).
 - `lib/libcrypto_static.lib` : OpenSSL 3.0.0 statique.
-- `appicon.ico` : icône multi-tailles (16/32/48/64/128/256) générée depuis `SshMask.png`.
-- `resource.h` / `SshMask.rc` : ressources Windows. Le projet définit
-  `SSHMASK_EMBEDDED_SVG` pour que `src/ui/AppIcon.cpp` lise le SVG depuis la
-  ressource `RCDATA` au lieu de `SshMask.svg` sur disque (avec repli sur le fichier).
+- `appicon.ico` : icône multi-tailles (16/32/48/64/128/256) générée depuis
+  `SmartTuxSSH.png` (images PNG dans le conteneur ICO, format accepté par Windows Vista+).
+- `resource.h` / `TuxedoSSH.rc` : ressources Windows. Le projet définit
+  `TUXSSH_EMBEDDED_PNG` pour que `src/ui/AppIcon.cpp` lise le PNG depuis la
+  ressource `RCDATA` (`IDR_APP_PNG`) au lieu de `SmartTuxSSH.png` sur disque
+  (avec repli sur le fichier).
   Le `Makefile` utilise le même script avec `windres` sous Windows ; sous Linux
-  aucune ressource n'est générée et le fichier SVG reste utilisé.
+  le PNG est lié par `ld -r -b binary`, ce qui génère les symboles
+  `_binary_SmartTuxSSH_png_start` / `_binary_SmartTuxSSH_png_end`.
 
 L'éditeur de liens ajoute `crypt32.lib` pour OpenSSL et `ws2_32.lib` pour
 libssh2/les sockets. La compression zlib n'étant pas activée, `zlib1.dll` n'est
@@ -68,15 +75,21 @@ plus requise. Il n'y a plus d'événement post-build.
 Pour régénérer l'ICO après une modification du logo :
 
 ```bat
-magick SshMask.png -background none -define icon:auto-resize=256,128,64,48,32,16 msvc\appicon.ico
+magick SmartTuxSSH.png -background none -define icon:auto-resize=256,128,64,48,32,16 msvc\appicon.ico
 ```
+
+L'`appicon.ico` fourni a été régénéré depuis `SmartTuxSSH.png` sans outil
+externe (redimensionnement avec `System.Drawing` de .NET, puis images PNG
+encapsulées dans le conteneur ICO) ; les six tailles 16/32/48/64/128/256 sont
+présentes et valides. ImageMagick n'est nécessaire que pour régénérer l'ICO
+plus tard.
 
 ## Personnaliser les chemins
 
-Modifier `msvc/SshMask.props`, ou passer des propriétés à MSBuild :
+Modifier `msvc/TuxedoSSH.props`, ou passer des propriétés à MSBuild :
 
 ```bat
-msbuild SshMaskFltk.sln /p:FLTK_ROOT=D:\fltk\1.4.5 /p:STATIC_LIB_DIR=D:\libs\msvc-x64
+msbuild TuxedoSSH.sln /p:FLTK_ROOT=D:\fltk\1.4.5 /p:STATIC_LIB_DIR=D:\libs\msvc-x64
 ```
 
 La plateforme est limitée à `x64` car seules les bibliothèques FLTK x64 sont
