@@ -54,6 +54,7 @@ public:
     const std::string& positionKey() const { return positionKey_; }
     void setDebugMode(bool on);
     void toggleDebugMode();
+    void retranslate();
     bool debugMode() const { return debugMode_; }
     bool normalViewVisible() const { return normalView_ && normalView_->visible() != 0; }
     bool tabsVisible() const { return tabs_ && tabs_->visible() != 0; }

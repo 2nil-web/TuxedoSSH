@@ -8,6 +8,10 @@
 #include <cstring>
 #include <string_view>
 
+#if defined(_WIN32)
+#include <windows.h>
+#endif
+
 namespace tuxssh {
 namespace i18n {
 namespace {
@@ -42,6 +46,21 @@ const char* languageFromEnvPart(const char* value) {
     return nullptr;
 }
 
+#if defined(_WIN32)
+// Sur Windows, aucune variable d'environnement locale n'est définie par défaut :
+// on utilise la langue de l'interface du système quand c'est possible.
+const char* languageFromWindowsLocale() {
+    LANGID id = GetUserDefaultUILanguage();
+    if (id == 0) id = LANGIDFROMLCID(GetUserDefaultLCID());
+    switch (PRIMARYLANGID(id)) {
+        case LANG_FRENCH: return "fr";
+        case LANG_SPANISH: return "es";
+        case LANG_ENGLISH: return "en";
+        default: return nullptr;
+    }
+}
+#endif
+
 const char* selectLanguage() {
     // TUXSSH_LANG is a convenience override; GNU variables work as usual.
     if (const char* l = languageFromEnvPart(std::getenv("TUXSSH_LANG"))) return l;
@@ -60,6 +79,9 @@ const char* selectLanguage() {
     if (const char* l = languageFromEnvPart(std::getenv("LC_ALL"))) return l;
     if (const char* l = languageFromEnvPart(std::getenv("LC_MESSAGES"))) return l;
     if (const char* l = languageFromEnvPart(std::getenv("LANG"))) return l;
+#if defined(_WIN32)
+    if (const char* l = languageFromWindowsLocale()) return l;
+#endif
     return "en";
 }
 
@@ -113,11 +135,30 @@ Catalog currentCatalog{nullptr, 0};
 
 } // namespace
 
+void setLanguage(const char* code) {
+    initialized = true;
+    currentLanguage = languageFromEnvPart(code);
+    if (!currentLanguage) {
+        if (!code || !*code || std::strcmp(code, "system") == 0 || std::strcmp(code, "auto") == 0)
+            currentLanguage = selectLanguage();
+        else
+            currentLanguage = "en";
+    }
+    currentCatalog = catalogFor(currentLanguage);
+}
+
 void init() {
     if (initialized) return;
-    initialized = true;
-    currentLanguage = selectLanguage();
-    currentCatalog = catalogFor(currentLanguage);
+    setLanguage("system");
+}
+
+std::vector<LanguageInfo> availableLanguages() {
+    return {
+        {"system", "System"},
+        {"en", "English"},
+        {"fr", "Français"},
+        {"es", "Español"},
+    };
 }
 
 const char* translate(const char* msgid) {

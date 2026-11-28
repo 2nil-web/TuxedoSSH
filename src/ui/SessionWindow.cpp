@@ -407,6 +407,30 @@ void SessionWindow::toggleDebugMode() {
     setDebugMode(!debugMode_);
 }
 
+void SessionWindow::retranslate() {
+    if (!win_) return;
+    const std::string title = connectionTitle(profile);
+    win_->copy_label(title.c_str());
+    if (statusBox_) setStatus(connected ? _("Connected") : _("Disconnected"));
+    if (btnReconnect_) btnReconnect_->copy_label(_("Reconnect"));
+    if (btnClose_) btnClose_->copy_label(_("Close"));
+    if (interpGroup_) interpGroup_->copy_label(_("Interpreted"));
+    if (rawGroup_) rawGroup_->copy_label(_("Raw"));
+    if (btnCopySel_) {
+        btnCopySel_->copy_label(_("Copy selection"));
+        btnCopySel_->copy_tooltip(_("Copies the mouse selection (Ctrl+C)"));
+    }
+    if (btnCopyAll_) {
+        btnCopyAll_->copy_label(_("Copy all"));
+        btnCopyAll_->copy_tooltip(_("Copies the whole Raw tab (Ctrl+Shift+C)"));
+    }
+    if (terminal_) terminal_->copy_tooltip(_("Select text with the mouse, then Ctrl+C"));
+    if (btnSend_) btnSend_->copy_label(_("Send"));
+    if (debugMenu_ && debugMenu_->size() > 0)
+        debugMenu_->replace(0, debugMode_ ? _("Normal mode") : _("Debug mode"));
+    win_->redraw();
+}
+
 void SessionWindow::cbDebugMenu(Fl_Widget*, void* v) {
     ((SessionWindow*)v)->toggleDebugMode();
 }

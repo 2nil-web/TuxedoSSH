@@ -9,6 +9,12 @@ msgstr ""
 msgid "Give your SSH session a smart and fancy look !"
 msgstr "Give your SSH session a smart and fancy look !"
 
+msgid "Language"
+msgstr "Idioma"
+
+msgid "System"
+msgstr "Sistema"
+
 msgid "  --key <file>                       Import/use a private key\n"
 msgstr "  --key <archivo>                       Importar/usar una clave privada\n"
 

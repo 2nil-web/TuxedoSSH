@@ -6,13 +6,27 @@
 // format, so the catalogs can also be loaded by regular gettext tools.
 
 #include <string>
+#include <vector>
 
 namespace tuxssh {
 namespace i18n {
 
-// Selects a catalog from TUXSSH_LANG / LANGUAGE / LC_ALL / LC_MESSAGES / LANG.
-// Safe to call more than once; the first call wins.
+struct LanguageInfo {
+    const char* code;       // "system", "en", "fr", "es"
+    const char* nativeName; // nom affiché dans les réglages
+};
+
+// Selects a catalog from TUXSSH_LANG / LANGUAGE / LC_ALL / LC_MESSAGES / LANG,
+// then from the Windows UI locale when no explicit language has been set.
+// Safe to call more than once.
 void init();
+
+// Applies a saved language. "system" (or an empty code) re-evaluates the
+// environment; unknown codes fall back to English. Can be called at any time.
+void setLanguage(const char* code);
+
+// Languages shipped with the application, in display order.
+std::vector<LanguageInfo> availableLanguages();
 
 // Returns the translated string for msgid, or msgid itself when no catalog
 // contains it. The returned pointer is owned by the embedded catalog.

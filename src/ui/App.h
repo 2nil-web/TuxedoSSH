@@ -43,6 +43,7 @@ private:
     bool acquireSecret(const sm::Profile& profile, const std::string& supplied,
                        bool suppliedProvided, std::string& out);
     void removeSession(SessionWindow* session);
+    void retranslate();
     sm::Store store_;
     sm::Settings settings_;
     std::vector<sm::Profile> profiles_;

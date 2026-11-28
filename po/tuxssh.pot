@@ -212,6 +212,9 @@ msgstr ""
 msgid "Key file too big"
 msgstr ""
 
+msgid "Language"
+msgstr ""
+
 msgid "Missing closing bracket in IPv6 address: "
 msgstr ""
 
@@ -318,6 +321,9 @@ msgid "Shell request failed"
 msgstr ""
 
 msgid "Startup command"
+msgstr ""
+
+msgid "System"
 msgstr ""
 
 msgid "Terminal font size"

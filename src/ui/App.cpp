@@ -60,7 +60,20 @@ void App::run(int argc, char** argv) {
 void App::saveProfiles() { store_.saveProfiles(profiles_); }
 void App::reloadProfiles() { profiles_ = store_.loadProfiles(); if (profilesWin_) profilesWin_->refresh(); }
 
-void App::updateSettings(const sm::Settings& s) { settings_ = s; store_.saveSettings(s); }
+void App::updateSettings(const sm::Settings& s) {
+    const bool languageChanged = s.language != settings_.language;
+    settings_ = s;
+    store_.saveSettings(settings_);
+    if (languageChanged) {
+        tuxssh::i18n::setLanguage(settings_.language.c_str());
+        retranslate();
+    }
+}
+
+void App::retranslate() {
+    if (profilesWin_) profilesWin_->retranslate();
+    for (auto& session : sessionWindows_) if (session) session->retranslate();
+}
 
 void App::saveWindowPositions() {
     if (profilesWin_ && profilesWin_->window()) {

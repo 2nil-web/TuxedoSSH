@@ -30,6 +30,7 @@ struct Settings {
     int fontSize = 13;
     int ptyCols = 100;
     std::string viewMode = "list";
+    std::string language = "system"; // "system" ou l'un des codes embarqués
     WindowPosition mainWindow;
     // Clé = identifiant du profil, ou clé synthétique pour une connexion inline.
     std::map<std::string, WindowPosition> sessionWindows;

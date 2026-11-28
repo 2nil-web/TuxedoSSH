@@ -119,7 +119,10 @@ for details and how to override those paths or rebuild them.
 - Server `exit` command handling (`session` / `app`)
 - Known-host fingerprint persistence
 - Main window and per-connection window positions and sizes are remembered in `settings.json`
-- English, French and Spanish user interface
+- English, French and Spanish user interface. Choose `System`, `English`,
+  `Français` or `Español` in `Settings`; the choice is stored in `settings.json`
+  and applied immediately. `System` follows `TUXSSH_LANG` / GNU locale variables,
+  then the Windows UI locale when none of those are set.
 - Profile/settings storage in `$HOME/.config/tuxssh/` (Linux) or
   `%USERPROFILE%\.config\tuxssh\` (Windows)
 

@@ -20,12 +20,12 @@ ProfilesWindow::ProfilesWindow(App& app) : app(app) {
     win_->size_range(kMinWindowWidth, kMinWindowHeight);
 
     int y = 10;
-    auto* title = new Fl_Box(10, y, 240, 24, _("SSH connections"));
-    title->labelfont(FL_BOLD); title->labelsize(18); title->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-    auto* slogan = new Fl_Box(10, y + 26, 480, 18,
-                              _("Give your SSH session a smart and fancy look !"));
-    slogan->labelsize(12); slogan->labelcolor(FL_DARK2);
-    slogan->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    title_ = new Fl_Box(10, y, 240, 24, _("SSH connections"));
+    title_->labelfont(FL_BOLD); title_->labelsize(18); title_->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    slogan_ = new Fl_Box(10, y + 26, 480, 18,
+                         _("Give your SSH session a smart and fancy look !"));
+    slogan_->labelsize(12); slogan_->labelcolor(FL_DARK2);
+    slogan_->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
     btnSet = new Fl_Button(600, y, 110, 30, _("Settings")); btnSet->callback(cbSet, this);
     y += 52;
     list_ = new Fl_Hold_Browser(10, y, 700, 350);
@@ -73,6 +73,20 @@ void ProfilesWindow::refresh() {
     // restore selection
     for (int i=0;i<(int)app.profiles().size();i++) if (app.profiles()[i].id==sel) { list_->value(i+1); break; }
     updateButtons();
+}
+
+void ProfilesWindow::retranslate() {
+    if (title_) title_->copy_label(_("SSH connections"));
+    if (slogan_) slogan_->copy_label(_("Give your SSH session a smart and fancy look !"));
+    if (btnSet) btnSet->copy_label(_("Settings"));
+    if (btnConn) btnConn->copy_label(_("Connect"));
+    if (btnDebug) btnDebug->copy_label(_("Debug connection"));
+    if (btnAdd) btnAdd->copy_label(_("Add"));
+    if (btnEdit) btnEdit->copy_label(_("Edit"));
+    if (btnDup) btnDup->copy_label(_("Duplicate"));
+    if (btnDel) btnDel->copy_label(_("Delete"));
+    refresh();
+    if (win_) win_->redraw();
 }
 
 void ProfilesWindow::updateButtons() {

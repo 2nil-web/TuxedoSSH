@@ -81,6 +81,12 @@ static JsonValue writeWindowPosition(const WindowPosition& p) {
     return o;
 }
 
+static std::string sanitizeLanguage(const std::string& code) {
+    for (const auto& l : tuxssh::i18n::availableLanguages())
+        if (code == l.code) return code;
+    return "system";
+}
+
 std::vector<Profile> Store::loadProfiles() {
     std::vector<Profile> out;
     std::string txt = readFile(profilesPath());
@@ -135,6 +141,7 @@ Settings Store::loadSettings() {
         if (auto x=m.get("fontSize"); x&&x->isNumber()) s.fontSize=(int)x->asNumber(s.fontSize);
         if (auto x=m.get("ptyCols"); x&&x->isNumber()) s.ptyCols=(int)x->asNumber(s.ptyCols);
         if (auto x=m.get("viewMode"); x&&x->isString()) s.viewMode=*x->asString();
+        if (auto x=m.get("language"); x&&x->isString()) s.language=sanitizeLanguage(*x->asString());
         if (auto w=m.get("windows"); w&&w->isObject()) {
             auto& wm = *w->asObject();
             if (auto x=wm.get("main"); x&&x->isObject()) s.mainWindow = readWindowPosition(*x->asObject());
@@ -150,7 +157,8 @@ Settings Store::loadSettings() {
 void Store::saveSettings(const Settings& s) {
     JsonObjectOrdered o;
     o.items = {{"autoSwitchSeconds",(long long)s.autoSwitchSeconds},{"returnOnJson",s.returnOnJson},
-               {"fontSize",(long long)s.fontSize},{"ptyCols",(long long)s.ptyCols},{"viewMode",s.viewMode}};
+               {"fontSize",(long long)s.fontSize},{"ptyCols",(long long)s.ptyCols},{"viewMode",s.viewMode},
+               {"language",sanitizeLanguage(s.language)}};
     JsonObjectOrdered windows;
     if (s.mainWindow.valid) windows.set("main", writeWindowPosition(s.mainWindow));
     JsonObjectOrdered sessions;
