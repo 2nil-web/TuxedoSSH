@@ -54,9 +54,10 @@ struct CoreText {
 
 class SessionModel {
 public:
-    SessionModel(long long timeoutMs, bool returnOnJson, int maxLines = 5000, std::function<long long()> clock = {}, CoreText text = {});
+    SessionModel(long long timeoutMs, bool returnOnJson, bool json5 = false,
+                 int maxLines = 5000, std::function<long long()> clock = {}, CoreText text = {});
     void onConnected();
-    void configure(long long timeoutMs, bool returnOnJson);
+    void configure(long long timeoutMs, bool returnOnJson, bool json5);
     void selectTab(ViewTab t);
     void userActivity();
     void tick();
@@ -70,6 +71,7 @@ private:
     std::map<std::string, Screen> screens; // insertion order matters - use vector for order
     std::vector<std::string> screenOrder;
     AutoSwitch autoSwitch;
+    bool json5_ = false;
     std::function<long long()> clock;
     CoreText text;
     int focusSeq = 0;

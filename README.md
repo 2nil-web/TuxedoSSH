@@ -53,6 +53,8 @@ Useful options:
 - `--password <pwd>` — password / key passphrase. Prefer `TUXSSH_SECRET=<pwd>`
   to avoid exposing it in the process list.
 - `--name <label>`, `--start <command>` — session label and command sent after connection.
+- `--json5` / `--no-json5` — accept or require strict JSON for this launch only.
+  Saved settings and profiles are not modified.
 - `--list` — list saved profiles; `--help` — full help.
 
 The connection window title is the connection name when one is set (with
@@ -105,18 +107,23 @@ for details and how to override those paths or rebuild them.
 - A successful connection switches to the Normal view: only the Interpreted
   panel fills the window. The status label, the Reconnect/Close buttons, the
   input field and the Send button are hidden. If the connection fails, the
-  window falls back to the tabbed debug view so the raw stream can be inspected.
-  The `Debug connection` button in the profile window starts a connection
-  directly in this tabbed debug view.
+  window falls back to the debug view so the raw stream can be inspected.
 - In any connection window, press `F12` or right-click and choose
-  `Debug mode` / `Normal mode` to switch between the tabbed debug view and the
-  single Interpreted view.
+  `Debug mode` / `Normal mode` to switch between the single Interpreted view
+  and the raw debug view. There are no tabs and no separate debug launch.
 - Activating another connection keeps existing connection windows open: several
   SSH sessions can run at the same time.
-- Interpreted/Raw tabs for the TuxedoSSH JSON protocol
-- Raw tab copy: select text with the mouse then `Copy selection` / `Ctrl+C`,
-  or use `Copy all` / `Ctrl+Shift+C` to copy the whole tab
+- Single Interpreted view for the TuxedoSSH JSON protocol
+- Raw view copy: select text with the mouse then `Copy selection` / `Ctrl+C`,
+  or use `Copy all` / `Ctrl+Shift+C` to copy the whole raw buffer
 - Renders protocol widgets: text, divider, table, kv, button, input, select, checkbox, progress
+- JSON5 blocks are opt-in: strict JSON remains the default. Enable them globally
+  in `Settings` or per connection (`Use general setting` / `Enable JSON5` /
+  `Strict JSON`). The command line can override the choice for one launch only.
+  Replies sent by the client are always strict JSON on one line.
+  The accepted grammar is JSON5 (ECMAScript 5.1): comments, trailing commas,
+  unquoted identifiers, single quotes, hexadecimal numbers, `\uXXXX` escapes and
+  JSON5 whitespace/line terminators. ES6-only `\u{...}` escapes are not accepted.
 - Button actions: `send` (raw shell input) and `click` events with collected form values
 - Server `exit` command handling (`session` / `app`)
 - Known-host fingerprint persistence

@@ -2,6 +2,7 @@
 #include "core/Json.h"
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -12,6 +13,8 @@ struct Profile {
     int port = 22;
     bool useKey = false;
     int iconColor = -1;
+    // Préférence par connexion : absent = suivre le réglage général de JSON5.
+    std::optional<bool> json5;
     std::string displayName() const { return name.empty() ? host : name; }
     std::string address() const { return user + "@" + host + ":" + std::to_string(port); }
 };
@@ -27,6 +30,7 @@ struct WindowPosition {
 struct Settings {
     int autoSwitchSeconds = 10;
     bool returnOnJson = true;
+    bool json5 = false; // optionnel : le protocole reste en JSON strict par défaut
     int fontSize = 13;
     int ptyCols = 100;
     std::string viewMode = "list";

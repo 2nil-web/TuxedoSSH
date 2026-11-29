@@ -384,3 +384,21 @@ msgstr "échec de libssh2_session_init"
 msgid "the block must be a JSON object"
 msgstr "le bloc doit être un objet JSON"
 
+
+msgid "  --json5                           Accept JSON5 in server blocks for this session\n"
+msgstr "  --json5                           Accepter JSON5 dans les blocs du serveur pour cette session\n"
+
+msgid "  --no-json5                        Require strict JSON for this session\n"
+msgstr "  --no-json5                        Exiger le JSON strict pour cette session\n"
+
+msgid "Accept JSON5 in server blocks"
+msgstr "Accepter JSON5 dans les blocs du serveur"
+
+msgid "Use general setting"
+msgstr "Utiliser le réglage général"
+
+msgid "Enable JSON5"
+msgstr "Activer JSON5"
+
+msgid "Strict JSON"
+msgstr "JSON strict"

@@ -55,6 +55,7 @@ public:
     void setDebugMode(bool on);
     void toggleDebugMode();
     void retranslate();
+    void applySettings();
     bool debugMode() const { return debugMode_; }
     bool normalViewVisible() const { return normalView_ && normalView_->visible() != 0; }
     bool tabsVisible() const { return tabs_ && tabs_->visible() != 0; }
@@ -70,6 +71,7 @@ public:
 private:
     App& app;
     sm::Profile profile;
+    bool json5_ = false; // profil > réglage général
     std::string positionKey_;
     sm::WindowPosition savedPos_;
     std::unique_ptr<sm::SessionModel> model;
@@ -121,6 +123,7 @@ private:
     bool lastSnapValid = false;
     int renderedWidth = -1;
 
+    bool json5Enabled() const;
     void connectThread(std::string secret);
     void startConnection(const std::string& secret);
     void stopConnection();

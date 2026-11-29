@@ -384,3 +384,21 @@ msgstr "libssh2_session_init 失败"
 msgid "the block must be a JSON object"
 msgstr "该块必须是 JSON 对象"
 
+
+msgid "  --json5                           Accept JSON5 in server blocks for this session\n"
+msgstr "  --json5                           对此会话接受服务器块中的 JSON5\n"
+
+msgid "  --no-json5                        Require strict JSON for this session\n"
+msgstr "  --no-json5                       对此会话要求严格 JSON\n"
+
+msgid "Accept JSON5 in server blocks"
+msgstr "接受服务器块中的 JSON5"
+
+msgid "Use general setting"
+msgstr "使用常规设置"
+
+msgid "Enable JSON5"
+msgstr "启用 JSON5"
+
+msgid "Strict JSON"
+msgstr "严格 JSON"

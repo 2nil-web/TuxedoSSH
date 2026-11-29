@@ -182,10 +182,22 @@ std::string sessionPositionKey(const sm::Profile& p) {
 }
 } // namespace
 
+bool SessionWindow::json5Enabled() const {
+    // Une préférence explicite sur la connexion gagne toujours sur le réglage général.
+    return profile.json5.value_or(app.settings().json5);
+}
+
+void SessionWindow::applySettings() {
+    json5_ = json5Enabled();
+    if (model) model->configure(app.settings().autoSwitchSeconds * 1000LL,
+                                app.settings().returnOnJson, json5_);
+}
+
 SessionWindow::SessionWindow(App& app, sm::Profile profile, bool debugLaunch)
     : app(app), profile(std::move(profile)),
+      json5_(this->profile.json5.value_or(app.settings().json5)),
       positionKey_(app.uniqueSessionKey(sessionPositionKey(this->profile))),
-      model(std::make_unique<sm::SessionModel>(app.settings().autoSwitchSeconds * 1000LL, app.settings().returnOnJson, 5000, nowMs)),
+      model(std::make_unique<sm::SessionModel>(app.settings().autoSwitchSeconds * 1000LL, app.settings().returnOnJson, json5_, 5000, nowMs)),
       debugMode_(debugLaunch), debugLaunch_(debugLaunch) {
 
     auto saved = app.settings().sessionWindows.find(positionKey_);
@@ -441,7 +453,8 @@ void SessionWindow::startConnection(const std::string& secret) {
     // Un lancement normal repart en vue « Interprété seul » ; un échec
     // repassera en mode debug pour laisser voir le flux brut.
     if (autoSwitchView_ && !debugLaunch_) setDebugMode(false);
-    model = std::make_unique<sm::SessionModel>(app.settings().autoSwitchSeconds * 1000LL, app.settings().returnOnJson, 5000, nowMs);
+    json5_ = json5Enabled();
+    model = std::make_unique<sm::SessionModel>(app.settings().autoSwitchSeconds * 1000LL, app.settings().returnOnJson, json5_, 5000, nowMs);
     // Le nouveau modèle n'est plus celui référencé par les BtnData des cartes :
     // on repart d'un rendu Interprété vierge.
     resetInterpreted();

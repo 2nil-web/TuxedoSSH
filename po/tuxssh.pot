@@ -5,10 +5,16 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid "  --json5                           Accept JSON5 in server blocks for this session\n"
+msgstr ""
+
 msgid "  --key <file>                       Import/use a private key\n"
 msgstr ""
 
 msgid "  --name <label>                     Session label\n"
+msgstr ""
+
+msgid "  --no-json5                        Require strict JSON for this session\n"
 msgstr ""
 
 msgid "  --password <password>              Password or passphrase\n"
@@ -63,6 +69,9 @@ msgid "(unknown element: "
 msgstr ""
 
 msgid "): update the application"
+msgstr ""
+
+msgid "Accept JSON5 in server blocks"
 msgstr ""
 
 msgid "Add"
@@ -147,6 +156,9 @@ msgid "Edit"
 msgstr ""
 
 msgid "Edit connection"
+msgstr ""
+
+msgid "Enable JSON5"
 msgstr ""
 
 msgid "Error: "
@@ -323,6 +335,9 @@ msgstr ""
 msgid "Startup command"
 msgstr ""
 
+msgid "Strict JSON"
+msgstr ""
+
 msgid "System"
 msgstr ""
 
@@ -360,6 +375,9 @@ msgid "Unsupported backup format (version "
 msgstr ""
 
 msgid "Usage:\n"
+msgstr ""
+
+msgid "Use general setting"
 msgstr ""
 
 msgid "User"

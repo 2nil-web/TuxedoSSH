@@ -19,6 +19,9 @@ struct LaunchRequest {
     bool secretProvided = false;
     std::string keyPath;   // --key : fichier de clé à importer avant connexion
     bool keyProvided = false;
+    // --json5 / --no-json5 : surcharge cette session seulement, sans écrire les réglages.
+    bool json5Provided = false;
+    bool json5 = false;
 };
 
 LaunchRequest parseCommandLine(int argc, char** argv, const std::vector<sm::Profile>& profiles);

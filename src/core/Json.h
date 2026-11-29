@@ -44,7 +44,8 @@ struct JsonValue : std::variant<JsonNull, bool, long long, double, std::string, 
 
 class Json {
 public:
-    static JsonValue parse(const std::string& text);
+    // Le format JSON5 n'est accepté que si json5 est vrai ; le protocole reste strict par défaut.
+    static JsonValue parse(const std::string& text, bool json5 = false);
     static std::string write(const JsonValue& v);
 };
 

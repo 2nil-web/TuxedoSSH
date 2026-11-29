@@ -109,6 +109,7 @@ std::vector<Profile> Store::loadProfiles() {
             if (auto x=m.get("startCommand"); x&&x->isString()) p.startCommand=*x->asString();
             if (auto x=m.get("icon"); x&&x->isString()) p.icon=IconStyle::sanitize(*x->asString());
             if (auto x=m.get("iconColor"); x&&x->isNumber()) p.iconColor=(int)x->asNumber(-1);
+            if (auto x=m.get("json5"); x&&x->isBool()) p.json5=*x->asBool();
             out.push_back(std::move(p));
         }
     } catch (...) {}
@@ -122,7 +123,8 @@ void Store::saveProfiles(const std::vector<Profile>& list) {
         o.items = {{"id",p.id},{"name",p.name},{"host",p.host},{"port",(long long)p.port},{"user",p.user},
                    {"useKey",p.useKey},{"keyFile", p.keyFile.empty()?JsonValue(JsonNull{}):JsonValue(p.keyFile)},
                    {"keyLabel", p.keyLabel.empty()?JsonValue(JsonNull{}):JsonValue(p.keyLabel)},
-                   {"startCommand",p.startCommand},{"icon",p.icon},{"iconColor",(long long)p.iconColor}};
+                   {"startCommand",p.startCommand},{"icon",p.icon},{"iconColor",(long long)p.iconColor},
+                   {"json5", p.json5 ? JsonValue(*p.json5) : JsonValue(JsonNull{})}};
         arr.push_back(o);
     }
     writeFile(profilesPath(), Json::write(arr));
@@ -138,6 +140,7 @@ Settings Store::loadSettings() {
         auto& m = *v.asObject();
         if (auto x=m.get("autoSwitchSeconds"); x&&x->isNumber()) s.autoSwitchSeconds=(int)x->asNumber(s.autoSwitchSeconds);
         if (auto x=m.get("returnOnJson"); x&&x->isBool()) s.returnOnJson=*x->asBool();
+        if (auto x=m.get("json5"); x&&x->isBool()) s.json5=*x->asBool();
         if (auto x=m.get("fontSize"); x&&x->isNumber()) s.fontSize=(int)x->asNumber(s.fontSize);
         if (auto x=m.get("ptyCols"); x&&x->isNumber()) s.ptyCols=(int)x->asNumber(s.ptyCols);
         if (auto x=m.get("viewMode"); x&&x->isString()) s.viewMode=*x->asString();
@@ -157,6 +160,7 @@ Settings Store::loadSettings() {
 void Store::saveSettings(const Settings& s) {
     JsonObjectOrdered o;
     o.items = {{"autoSwitchSeconds",(long long)s.autoSwitchSeconds},{"returnOnJson",s.returnOnJson},
+               {"json5",s.json5},
                {"fontSize",(long long)s.fontSize},{"ptyCols",(long long)s.ptyCols},{"viewMode",s.viewMode},
                {"language",sanitizeLanguage(s.language)}};
     JsonObjectOrdered windows;
@@ -221,7 +225,8 @@ std::string Store::exportBackup(const std::vector<Profile>& profiles, bool inclu
         JsonObjectOrdered m;
         m.items = {{"id",p.id},{"name",p.name},{"host",p.host},{"port",(long long)p.port},{"user",p.user},{"useKey",p.useKey},
                    {"keyLabel", p.keyLabel.empty()?JsonValue(JsonNull{}):JsonValue(p.keyLabel)},
-                   {"startCommand",p.startCommand},{"icon",p.icon},{"iconColor",(long long)p.iconColor}};
+                   {"startCommand",p.startCommand},{"icon",p.icon},{"iconColor",(long long)p.iconColor},
+                   {"json5", p.json5 ? JsonValue(*p.json5) : JsonValue(JsonNull{})}};
         if (includeKeys && !p.keyFile.empty()) { try { m.items.push_back({"keyData", readKey(p.keyFile)}); } catch(...) {} }
         maps.push_back(std::move(m));
     }
@@ -252,6 +257,7 @@ Store::ImportResult Store::importBackup(const std::string& text, const std::vect
         if (auto x=m.get("startCommand"); x&&x->isString()) p.startCommand=*x->asString();
         if (auto x=m.get("icon"); x&&x->isString()) p.icon=IconStyle::sanitize(*x->asString());
         if (auto x=m.get("iconColor"); x&&x->isNumber()) p.iconColor=(int)x->asNumber(-1);
+        if (auto x=m.get("json5"); x&&x->isBool()) p.json5=*x->asBool();
         r.profiles.push_back(std::move(p));
         ids.push_back(id);
         r.added++;

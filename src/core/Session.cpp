@@ -22,13 +22,19 @@ static long long defaultClock() {
     return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
 }
 
-SessionModel::SessionModel(long long timeoutMs, bool returnOnJson, int maxLines, std::function<long long()> clock, CoreText text)
-    : terminal(maxLines), autoSwitch(timeoutMs, returnOnJson), clock(clock ? std::move(clock) : std::function<long long()>(defaultClock)), text(std::move(text)) {}
+SessionModel::SessionModel(long long timeoutMs, bool returnOnJson, bool json5, int maxLines, std::function<long long()> clock, CoreText text)
+    : terminal(maxLines), autoSwitch(timeoutMs, returnOnJson), json5_(json5),
+      clock(clock ? std::move(clock) : std::function<long long()>(defaultClock)), text(std::move(text)) {}
 
 long long SessionModel::now() { return clock(); }
 
 void SessionModel::onConnected() { std::lock_guard<std::mutex> lk(mtx); autoSwitch.onConnected(now()); dirty = true; }
-void SessionModel::configure(long long timeoutMs, bool returnOnJson) { std::lock_guard<std::mutex> lk(mtx); autoSwitch.timeoutMs = timeoutMs; autoSwitch.returnOnJson = returnOnJson; }
+void SessionModel::configure(long long timeoutMs, bool returnOnJson, bool json5) {
+    std::lock_guard<std::mutex> lk(mtx);
+    autoSwitch.timeoutMs = timeoutMs;
+    autoSwitch.returnOnJson = returnOnJson;
+    json5_ = json5;
+}
 void SessionModel::selectTab(ViewTab t) { std::lock_guard<std::mutex> lk(mtx); autoSwitch.onManualSelect(t, now()); dirty = true; }
 void SessionModel::userActivity() { std::lock_guard<std::mutex> lk(mtx); autoSwitch.onUserActivity(now()); }
 void SessionModel::tick() { std::lock_guard<std::mutex> lk(mtx); if (autoSwitch.tick(now())) dirty = true; }
@@ -81,7 +87,7 @@ static std::string toLower(std::string s){ for(char& c:s) c=(char)std::tolower((
 
 void SessionModel::handleBlock(const std::string& json, std::vector<std::string>& replies, std::vector<std::string>& resets) {
     JsonValue root;
-    try { root = Json::parse(json); } catch (const JsonException& e) { reportInvalid(e.what(), json); return; }
+    try { root = Json::parse(json, json5_); } catch (const JsonException& e) { reportInvalid(e.what(), json); return; }
     if (!root.isObject()) { reportInvalid(text.mustBeObject, json); return; }
     auto& obj = *root.asObject();
 

@@ -64,6 +64,7 @@ void App::updateSettings(const sm::Settings& s) {
     const bool languageChanged = s.language != settings_.language;
     settings_ = s;
     store_.saveSettings(settings_);
+    for (auto& session : sessionWindows_) if (session) session->applySettings();
     if (languageChanged) {
         tuxssh::i18n::setLanguage(settings_.language.c_str());
         retranslate();
@@ -135,6 +136,7 @@ static std::string askSecret(const std::string& title, const std::string& label,
     struct C{Fl_Window* w; Fl_Secret_Input* i; std::string* r; bool* ok;};
     C c{&win,&in,&result,&ok};
     go.callback([](Fl_Widget*,void*u){auto*c=(C*)u;*c->r=c->i->value();*c->ok=true;c->w->hide();},&c);
+    win.callback([](Fl_Widget*, void* w){ static_cast<Fl_Window*>(w)->hide(); }, &win);
     win.end(); win.set_modal(); win.show();
     while (win.shown()) Fl::wait();
     return result;
@@ -183,6 +185,8 @@ void App::connectProfile(const std::string& id, bool debug) {
 
 bool App::launch(const LaunchRequest& request) {
     sm::Profile p = request.profile;
+    // La ligne de commande ne modifie pas les réglages persistés : elle ne vaut que pour cette session.
+    if (request.json5Provided) p.json5 = request.json5;
     if (request.keyProvided) {
         try {
             const auto key = store_.importKeyFile(request.keyPath);

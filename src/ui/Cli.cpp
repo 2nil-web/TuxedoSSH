@@ -56,6 +56,8 @@ std::string usageText() {
     s += _("  --key <file>                       Import/use a private key\n");
     s += _("  --password <password>              Password or passphrase\n");
     s += _("  --name <label>                     Session label\n");
+    s += _("  --json5                           Accept JSON5 in server blocks for this session\n");
+    s += _("  --no-json5                        Require strict JSON for this session\n");
     s += _("  --start <command>                  Command sent after connection\n\n");
     s += _("The password can also be provided via TUXSSH_SECRET (recommended):\n");
     s += _("  TUXSSH_SECRET=password tuxssh server\n");
@@ -183,6 +185,7 @@ LaunchRequest parseCommandLine(int argc, char** argv, const std::vector<sm::Prof
 
     std::string userOverride, portOverride, keyPath, secret, nameOverride, startOverride;
     bool userSet = false, portSet = false, secretSet = false, nameSet = false, startSet = false;
+    bool json5Set = false, json5Value = false;
 
     for (std::size_t i = 0; i < args.size(); ++i) {
         const std::string& arg = args[i];
@@ -232,6 +235,9 @@ LaunchRequest parseCommandLine(int argc, char** argv, const std::vector<sm::Prof
             if (!nextValue(args, i, arg, value, error)) return makeError(error);
             nameOverride = value;
             nameSet = true;
+        } else if (arg == "--json5" || arg == "--no-json5") {
+            json5Set = true;
+            json5Value = (arg == "--json5");
         } else if (arg == "--start") {
             if (!nextValue(args, i, arg, value, error)) return makeError(error);
             startOverride = value;
@@ -272,6 +278,11 @@ LaunchRequest parseCommandLine(int argc, char** argv, const std::vector<sm::Prof
     }
     if (nameSet) request.profile.name = nameOverride;
     if (startSet) request.profile.startCommand = startOverride;
+    if (json5Set) {
+        request.json5Provided = true;
+        request.json5 = json5Value;
+        request.profile.json5 = json5Value;
+    }
 
     request.keyPath = keyPath;
     request.secret = secret;
@@ -311,6 +322,7 @@ void showCliMessage(const LaunchRequest& request) {
     Fl::screen_xywh(sx, sy, sw, sh);
     win.position(sx + (sw - win.w()) / 2, sy + (sh - win.h()) / 2);
 
+    win.callback([](Fl_Widget*, void* w) { static_cast<Fl_Window*>(w)->hide(); }, &win);
     win.end();
     win.resizable(text);
     win.set_modal();
