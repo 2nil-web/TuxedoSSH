@@ -9,6 +9,18 @@
 TuxedoSSH is a small SSH GUI built with **C++17**, **FLTK 1.4**, **libssh2**,
 **GNU Make** (*and Visual Studio x64 on Windows*).
 
+Current version: **1.0.0**. TuxedoSSH for PC follows
+[Semantic Versioning 2.0.0](https://semver.org/): the public API is the JSON
+protocol, the command line and the behavior documented in this README.
+
+## Protocol
+
+TuxedoSSH for PC implements the **version 1 protocol defined for
+[TuxedoSSH for Android](https://github.com/2nil-web/TuxedoSSH-for-Android/blob/master/PROTOCOL.md)**.
+Server blocks are strict JSON by default; JSON5 support is opt-in, and client
+replies are always strict JSON on one line. See the Android specification for
+the complete widget reference and server examples.
+
 ## Dependencies (Debian/Ubuntu)
 
 ```bash
@@ -55,7 +67,7 @@ Useful options:
 - `--name <label>`, `--start <command>` — session label and command sent after connection.
 - `--json5` / `--no-json5` — accept or require strict JSON for this launch only.
   Saved settings and profiles are not modified.
-- `--list` — list saved profiles; `--help` — full help.
+- `--list` — list saved profiles; `--help` — full help; `--version` — show the semantic version.
 
 The connection window title is the connection name when one is set (with
 `--name` or in a saved profile). Otherwise it is the host, followed by the

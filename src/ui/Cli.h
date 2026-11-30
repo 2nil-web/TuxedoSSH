@@ -7,10 +7,10 @@ namespace smui {
 
 // Résultat de l'analyse de la ligne de commande.
 struct LaunchRequest {
-    enum class Kind { None, Help, List, Error, Profile, Inline };
+    enum class Kind { None, Help, Version, List, Error, Profile, Inline };
 
     Kind kind = Kind::None;
-    std::string message;   // utilisé pour Help / List / Error
+    std::string message;   // utilisé pour Help / Version / List / Error
     bool error = false;
 
     std::string profileId; // Kind::Profile (vide pour une connexion inline)

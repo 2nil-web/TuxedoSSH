@@ -44,10 +44,13 @@ msgstr ""
 msgid "  tuxssh                            Show saved profiles\n"
 msgstr ""
 
-msgid "  tuxssh --help                     Show this help\n\n"
+msgid "  tuxssh --help                     Show this help\n"
 msgstr ""
 
 msgid "  tuxssh --list                     List saved profiles\n"
+msgstr ""
+
+msgid "  tuxssh --version                  Show the semantic version\n\n"
 msgstr ""
 
 msgid "  tuxssh <name|id>                   Open a saved profile and connect\n"

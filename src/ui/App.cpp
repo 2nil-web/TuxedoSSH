@@ -67,6 +67,7 @@ App::~App() {
 void App::run(int argc, char** argv) {
     const LaunchRequest request = parseCommandLine(argc, argv, profiles_);
     switch (request.kind) {
+    case LaunchRequest::Kind::Version:
     case LaunchRequest::Kind::Help:
     case LaunchRequest::Kind::List:
     case LaunchRequest::Kind::Error:

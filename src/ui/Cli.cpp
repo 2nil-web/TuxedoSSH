@@ -1,4 +1,5 @@
 #include "ui/Cli.h"
+#include "core/Version.h"
 #include "i18n/I18n.h"
 #if defined(_WIN32)
 #  include "ui/WindowLimits.h"
@@ -48,7 +49,8 @@ std::string usageText() {
     s += _("  tuxssh user@host[:port]           Shorthand form\n");
     s += _("  tuxssh host[:port]                Shorthand form (without user)\n");
     s += _("  tuxssh --list                     List saved profiles\n");
-    s += _("  tuxssh --help                     Show this help\n\n");
+    s += _("  tuxssh --help                     Show this help\n");
+    s += _("  tuxssh --version                  Show the semantic version\n\n");
     s += _("Options:\n");
     s += _("  --profile <name|id>                 Profile to open (same as positional argument)\n");
     s += _("  --user <user>                      User (override)\n");
@@ -199,6 +201,14 @@ LaunchRequest parseCommandLine(int argc, char** argv, const std::vector<sm::Prof
         if (arg == "--help" || arg == "-h") {
             request.kind = LaunchRequest::Kind::Help;
             request.message = usageText();
+            return request;
+        }
+        if (arg == "--version" || arg == "-V") {
+            if (!sm::isValidSemVer(sm::kVersion)) {
+                return makeError(std::string("Invalid semantic version: ") + sm::kVersion);
+            }
+            request.kind = LaunchRequest::Kind::Version;
+            request.message = std::string("TuxedoSSH ") + sm::kVersion;
             return request;
         }
         if (arg == "--list" || arg == "-l") {

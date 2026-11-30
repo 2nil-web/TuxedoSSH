@@ -39,8 +39,11 @@ msgstr "  [密码]"
 msgid "  tuxssh                            Show saved profiles\n"
 msgstr "  tuxssh                            显示已保存的配置文件\n"
 
-msgid "  tuxssh --help                     Show this help\n\n"
-msgstr "  tuxssh --help                     显示此帮助\n\n"
+msgid "  tuxssh --help                     Show this help\n"
+msgstr "  tuxssh --help                     显示此帮助\n"
+
+msgid "  tuxssh --version                  Show the semantic version\n"
+msgstr "  tuxssh --version                  显示语义版本\n"
 
 msgid "  tuxssh --list                     List saved profiles\n"
 msgstr "  tuxssh --list                     列出已保存的配置文件\n"

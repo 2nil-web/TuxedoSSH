@@ -48,8 +48,11 @@ msgstr "  [mdp]"
 msgid "  tuxssh                            Show saved profiles\n"
 msgstr "  tuxssh                            Afficher les profils enregistrés\n"
 
-msgid "  tuxssh --help                     Show this help\n\n"
-msgstr "  tuxssh --help                     Afficher cette aide\n\n"
+msgid "  tuxssh --help                     Show this help\n"
+msgstr "  tuxssh --help                     Afficher cette aide\n"
+
+msgid "  tuxssh --version                  Show the semantic version\n"
+msgstr "  tuxssh --version                  Afficher la version sémantique\n"
 
 msgid "  tuxssh --list                     List saved profiles\n"
 msgstr "  tuxssh --list                     Lister les profils enregistrés\n"

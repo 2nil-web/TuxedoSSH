@@ -48,8 +48,11 @@ msgstr "  [contraseña]"
 msgid "  tuxssh                            Show saved profiles\n"
 msgstr "  tuxssh                            Mostrar perfiles guardados\n"
 
-msgid "  tuxssh --help                     Show this help\n\n"
-msgstr "  tuxssh --help                     Mostrar esta ayuda\n\n"
+msgid "  tuxssh --help                     Show this help\n"
+msgstr "  tuxssh --help                     Mostrar esta ayuda\n"
+
+msgid "  tuxssh --version                  Show the semantic version\n"
+msgstr "  tuxssh --version                  Mostrar la versión semántica\n"
 
 msgid "  tuxssh --list                     List saved profiles\n"
 msgstr "  tuxssh --list                     Listar perfiles guardados\n"

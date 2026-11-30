@@ -142,6 +142,7 @@
     <ClInclude Include="src\core\Session.h" />
     <ClInclude Include="src\core\StreamParser.h" />
     <ClInclude Include="src\core\Terminal.h" />
+    <ClInclude Include="src\core\Version.h" />
     <ClInclude Include="src\core\Widgets.h" />
     <ClInclude Include="src\data\Store.h" />
     <ClInclude Include="src\i18n\catalog_data.h" />
