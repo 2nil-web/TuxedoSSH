@@ -20,6 +20,32 @@
 namespace smui {
 
 namespace {
+// Tolérance pour les bords invisibles des fenêtres Windows (redimensionnement
+// maximisé ou ancré en haut de l'écran).
+constexpr int kScreenEdgeTolerance = 40;
+
+// Vrai si la fenêtre occupe tout l'écran, ou au moins toute sa hauteur
+// (maximisation verticale / ancrage en haut). Dans ces deux cas, sa géométrie
+// ne doit pas être mémorisée : elle dépend de l'écran courant, pas d'une
+// préférence utilisateur.
+bool fillsScreenHeight(const Fl_Window* w) {
+    if (!w || w->w() <= 0 || w->h() <= 0) return false;
+    int sx = 0, sy = 0, sw = 0, sh = 0;
+    Fl::screen_work_area(sx, sy, sw, sh, w->x() + w->w() / 2, w->y() + w->h() / 2);
+    if (sw <= 0 || sh <= 0) return false;
+    const int left = w->x();
+    const int top = w->y();
+    const int right = left + w->w();
+    const int bottom = top + w->h();
+    const bool full = left <= sx + kScreenEdgeTolerance &&
+                      top <= sy + kScreenEdgeTolerance &&
+                      right >= sx + sw - kScreenEdgeTolerance &&
+                      bottom >= sy + sh - kScreenEdgeTolerance;
+    const bool vertical = top <= sy + kScreenEdgeTolerance &&
+                          bottom >= sy + sh - kScreenEdgeTolerance;
+    return full || vertical;
+}
+
 // La suppression d'une fenêtre fermée est différée : elle peut être détruite
 // alors que FLTK distribue encore un événement à cette fenêtre.
 struct SessionCloseCtx {
@@ -79,7 +105,12 @@ void App::retranslate() {
 void App::saveWindowPositions() {
     if (profilesWin_ && profilesWin_->window()) {
         Fl_Window* w = profilesWin_->window();
-        settings_.mainWindow = {w->x(), w->y(), w->w(), w->h(), true};
+        if (fillsScreenHeight(w)) {
+            // Maximisée (en totalité ou en hauteur) : ne pas toucher à la
+            // géométrie précédemment mémorisée.
+        } else {
+            settings_.mainWindow = {w->x(), w->y(), w->w(), w->h(), true};
+        }
     }
     for (auto& session : sessionWindows_) {
         if (!session || !session->window()) continue;

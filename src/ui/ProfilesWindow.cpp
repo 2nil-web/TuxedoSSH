@@ -9,6 +9,20 @@
 
 namespace smui {
 
+namespace {
+// Sans géométrie mémorisée, FLTK place la fenêtre près du pointeur. On préfère
+// le centre de l'aire de travail de l'écran principal.
+void centerOnScreen(Fl_Window* w) {
+    if (!w) return;
+    int sx = 0, sy = 0, sw = 0, sh = 0;
+    const int primary = Fl::screen_num(0, 0);
+    Fl::screen_work_area(sx, sy, sw, sh, primary < 0 ? 0 : primary);
+    const int x = sx + (sw > w->w() ? (sw - w->w()) / 2 : 0);
+    const int y = sy + (sh > w->h() ? (sh - w->h()) / 2 : 0);
+    w->position(x, y);
+}
+} // namespace
+
 ProfilesWindow::ProfilesWindow(App& app) : app(app) {
     savedPos_ = app.settings().mainWindow;
     bool useSavedSize = savedPos_.valid &&
@@ -52,6 +66,7 @@ void ProfilesWindow::show() {
     // Windows peut replacer une fenêtre au premier show() : on réapplique la
     // position mémorisée une fois la fenêtre réellement créée.
     if (savedPos_.valid) win_->position(savedPos_.x, savedPos_.y);
+    else centerOnScreen(win_);
 }
 void ProfilesWindow::hide() { app.saveWindowPositions(); win_->hide(); }
 
