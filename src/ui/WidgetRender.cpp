@@ -85,6 +85,24 @@ struct WidgetCtx {
 
 static int renderWidgets(const std::vector<sm::WidgetPtr>& widgets, WidgetCtx& ctx, int y);
 
+static int flowWidth(const sm::WidgetPtr& w, int available) {
+    constexpr int minWidth = 120;
+    if (auto button = std::dynamic_pointer_cast<sm::ButtonW>(w))
+        return std::min(available, std::max(80, (int)button->label.size() * 8 + 30));
+    if (auto text = std::dynamic_pointer_cast<sm::TextW>(w))
+        return std::min(available, std::max(minWidth, (int)text->text.size() * 8 + 16));
+    if (auto image = std::dynamic_pointer_cast<sm::ImageW>(w))
+        return std::min(available, std::max(minWidth, image->width > 0 ? image->width + 16 : 160));
+    if (std::dynamic_pointer_cast<sm::CheckboxW>(w)) return std::min(available, 220);
+    if (std::dynamic_pointer_cast<sm::InputW>(w) ||
+        std::dynamic_pointer_cast<sm::SelectW>(w) ||
+        std::dynamic_pointer_cast<sm::ProgressW>(w)) return std::min(available, 260);
+    if (std::dynamic_pointer_cast<sm::TableW>(w) ||
+        std::dynamic_pointer_cast<sm::KvW>(w) ||
+        std::dynamic_pointer_cast<sm::ContainerW>(w)) return std::min(available, 360);
+    return std::min(available, 220);
+}
+
 static int renderOne(const sm::WidgetPtr& w, WidgetCtx& ctx, int y) {
     const int pad = 8, innerW = ctx.w - pad*2;
     if (auto bw = std::dynamic_pointer_cast<sm::ButtonW>(w)) {
@@ -133,6 +151,7 @@ static int renderOne(const sm::WidgetPtr& w, WidgetCtx& ctx, int y) {
         return th + 8;
     }
     if (auto kv = std::dynamic_pointer_cast<sm::KvW>(w)) {
+        int startY = y;
         for (auto& [k,vv] : kv->items) {
             auto* kbox = new Fl_Box(ctx.x+pad, y, innerW/3, 22);
             kbox->copy_label(k.c_str());
@@ -142,9 +161,10 @@ static int renderOne(const sm::WidgetPtr& w, WidgetCtx& ctx, int y) {
             vbox->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
             y += 24;
         }
-        return 4;
+        return y - startY + 4;
     }
     if (auto iw = std::dynamic_pointer_cast<sm::InputW>(w)) {
+        int startY = y;
         if (!iw->label.empty()) {
             auto* lb=new Fl_Box(ctx.x+pad, y, innerW, 20);
             lb->copy_label(iw->label.c_str()); lb->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE); y+=22;
@@ -158,9 +178,10 @@ static int renderOne(const sm::WidgetPtr& w, WidgetCtx& ctx, int y) {
         auto* ic = new ICtx{ctx.onValue, iw->id, in};
         in->callback([](Fl_Widget*,void*u){ auto*c=(ICtx*)u; if (c->cb) c->cb(c->id, c->in->value(), false, false); }, ic);
         in->when(FL_WHEN_CHANGED);
-        return 34;
+        return y - startY + 34;
     }
     if (auto sw = std::dynamic_pointer_cast<sm::SelectW>(w)) {
+        int startY = y;
         if (!sw->label.empty()) {
             auto* lb=new Fl_Box(ctx.x+pad, y, innerW, 20);
             lb->copy_label(sw->label.c_str()); lb->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE); y+=22;
@@ -174,7 +195,7 @@ static int renderOne(const sm::WidgetPtr& w, WidgetCtx& ctx, int y) {
         auto* sc = new SCtx{ctx.onValue, sw->id, ch, sw};
         ch->callback([](Fl_Widget*,void*u){ auto*c=(SCtx*)u; int i=c->ch->value();
             if (c->cb && i>=0 && i<(int)c->sw->options.size()) c->cb(c->id, c->sw->options[i].value, true, false); }, sc);
-        return 34;
+        return y - startY + 34;
     }
     if (auto cw = std::dynamic_pointer_cast<sm::CheckboxW>(w)) {
         auto* cbw = new Fl_Check_Button(ctx.x+pad, y, innerW, 24);
@@ -188,6 +209,7 @@ static int renderOne(const sm::WidgetPtr& w, WidgetCtx& ctx, int y) {
         return 30;
     }
     if (auto pw = std::dynamic_pointer_cast<sm::ProgressW>(w)) {
+        int startY = y;
         if (!pw->label.empty() || !pw->text.empty()) {
             std::string lbl = pw->label; if(!pw->text.empty()){ if(!lbl.empty()) lbl+=" - "; lbl+=pw->text; }
             auto* b=new Fl_Box(ctx.x+pad,y,innerW,20); b->copy_label(lbl.c_str());
@@ -196,7 +218,7 @@ static int renderOne(const sm::WidgetPtr& w, WidgetCtx& ctx, int y) {
         auto* pr = new Fl_Progress(ctx.x+pad, y, innerW, 20);
         pr->minimum(0); pr->maximum(1);
         if (pw->fraction) pr->value(*pw->fraction); else pr->value(0);
-        return 28;
+        return y - startY + 28;
     }
     if (auto im = std::dynamic_pointer_cast<sm::ImageW>(w)) {
         if (im->icon) {
@@ -233,7 +255,36 @@ static int renderOne(const sm::WidgetPtr& w, WidgetCtx& ctx, int y) {
 }
 
 static int renderWidgets(const std::vector<sm::WidgetPtr>& widgets, WidgetCtx& ctx, int y) {
-    for (const auto& w : widgets) y += renderOne(w, ctx, y);
+    const int gap = 8;
+    const int left = ctx.x + 8;
+    const int right = ctx.x + ctx.w - 8;
+
+    int rowX = left;
+    int rowHeight = 0;
+    auto finishRow = [&]() {
+        if (rowHeight > 0) y += rowHeight;
+        rowX = left;
+        rowHeight = 0;
+    };
+
+    for (const auto& w : widgets) {
+        if (std::dynamic_pointer_cast<sm::DividerW>(w)) {
+            finishRow();
+            y += renderOne(w, ctx, y);
+            continue;
+        }
+
+        const int remaining = right - rowX;
+        const int width = flowWidth(w, right - left);
+        if (rowX > left && width > remaining) finishRow();
+
+        WidgetCtx itemCtx = ctx;
+        itemCtx.x = rowX - 8;
+        itemCtx.w = width + 16;
+        rowHeight = std::max(rowHeight, renderOne(w, itemCtx, y));
+        rowX += width + gap;
+    }
+    finishRow();
     return y;
 }
 

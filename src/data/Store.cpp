@@ -72,12 +72,23 @@ static WindowPosition readWindowPosition(const JsonObjectOrdered& o) {
         p.w = (int)w->asNumber(0);
         p.h = (int)h->asNumber(0);
     }
+    const JsonValue* mode = o.get("mode");
+    if (mode && mode->isString()) {
+        const std::string value = *mode->asString();
+        if (value == "fullscreen" || value == "full-screen") p.mode = "full-screen";
+        else if (value == "full-height") p.mode = "maximized-height";
+        else if (value == "maximized") p.mode = "maximized-screen";
+        else if (value == "maximized-vertical") p.mode = "maximized-height";
+        else if (value == "maximized-height" || value == "maximized-screen") p.mode = value;
+        else if (value == "minimized" || value == "normal") p.mode = value;
+    }
     return p;
 }
 
 static JsonValue writeWindowPosition(const WindowPosition& p) {
     JsonObjectOrdered o;
-    o.items = {{"x",(long long)p.x},{"y",(long long)p.y},{"w",(long long)p.w},{"h",(long long)p.h}};
+    o.items = {{"x",(long long)p.x},{"y",(long long)p.y},{"w",(long long)p.w},{"h",(long long)p.h},
+               {"mode",p.mode}};
     return o;
 }
 

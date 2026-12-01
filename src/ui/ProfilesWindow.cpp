@@ -63,8 +63,6 @@ ProfilesWindow::~ProfilesWindow() { delete win_; }
 
 void ProfilesWindow::show() {
     win_->show();
-    // Windows peut replacer une fenêtre au premier show() : on réapplique la
-    // position mémorisée une fois la fenêtre réellement créée.
     if (savedPos_.valid) win_->position(savedPos_.x, savedPos_.y);
     else centerOnScreen(win_);
 }

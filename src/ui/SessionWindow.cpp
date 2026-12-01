@@ -15,12 +15,18 @@
 #include <functional>
 #include <map>
 #include <sstream>
+#include <iostream>
 
 namespace smui {
 
 namespace {
 constexpr int RAW_TOOLBAR_H = 30;
+// La différence entre la zone de travail et la hauteur complète de l'écran
+// correspond généralement à la barre des tâches. Une tolérance trop large
+// ferait confondre maximized-height et full-height.
+constexpr int kScreenEdgeTolerance = 40;
 }
+
 
 // Contexte des callbacks Fl::awake : le thread SSH peut poster un message
 // alors que la fenêtre est déjà détruite. Le drapeau partagé permet de
@@ -44,6 +50,9 @@ int RawTerminal::handle(int event) {
 }
 
 int SessionHostWindow::handle(int event) {
+    if ((event == FL_KEYDOWN || event == FL_SHORTCUT) && Fl::event_key() == FL_F + 11) {
+        if (onF11) { onF11(); return 1; }
+    }
     if ((event == FL_KEYDOWN || event == FL_SHORTCUT) && Fl::event_key() == FL_F + 12) {
         if (onF12) { onF12(); return 1; }
     }
@@ -180,6 +189,75 @@ std::string sessionPositionKey(const sm::Profile& p) {
     if (!p.name.empty()) key += ":" + p.name;
     return key;
 }
+
+#ifndef NOT_MINE
+void disp_coord(std::string s, int x, int y, int w, int h) {
+    std::cout << s << "(" << x << "," << y << "," << w << "," << h << ")";
+}
+
+std::string detectWindowMode(const Fl_Window* w) {
+    if (!w) return "normal";
+
+    // FLTK ne renseigne pas d’état iconic : sous Windows, une fenêtre réduite reçoit une géométrie nulle avant sa réapparition.
+    if (w->w() <= 0 || w->h() <= 0) return "minimized";
+
+    int sx = 0, sy = 0, sw = 0, sh = 0;
+    int wx = 0, wy = 0, ww = 0, wh = 0;
+    const int cx = w->x() + w->w() / 2, cy = w->y() + w->h() / 2;
+    Fl::screen_xywh(sx, sy, sw, sh, cx, cy);
+    Fl::screen_work_area(wx, wy, ww, wh, cx, cy);
+    if (sw <= 0 || sh <= 0 || ww <= 0 || wh <= 0) return "normal";
+
+    const int edge_tolerance=40;
+    bool full_width=(w->x() <= sx+edge_tolerance && w->w() >= sw-edge_tolerance);
+    bool full_height=(w->y() <= sy+edge_tolerance && w->h() >= sh-edge_tolerance);
+    bool full_screen=(full_width && full_height);
+
+    bool work_width=(w->x() <= wx+edge_tolerance && w->w() >= ww-edge_tolerance);
+    bool work_height=(w->y() <= wy+edge_tolerance && w->h() >= wh-edge_tolerance);
+    bool work_screen=(work_width && work_height);
+
+    std::cout << "full_screen:" << full_screen << ", full_width:" << full_width << ", full_height: " << full_height;
+    std::cout << "\nwork_screen:" << work_screen << ", work_width:" << work_width << ", work_height: " << work_height;
+    disp_coord("\nwin geometry                 ", w->x(), w->y(), w->w(), w->h());
+    disp_coord("\nbounding box of the work area", wx, wy, ww, wh);
+    disp_coord("\nbounding box of the screen   ", sx, sy, sw, sh);
+    std::cout << std::endl;
+
+    if (full_screen || work_screen) return "maximized-screen";
+    if (full_height || work_height) return "maximized-height";
+    if (full_width  || work_width)  return "maximized-width";
+
+    return "normal";
+}
+#else
+std::string detectWindowMode(const Fl_Window* w) {
+    if (!w) return "normal";
+    // FLTK ne renseigne pas d’état iconic : sous Windows, une fenêtre réduite
+    // reçoit une géométrie nulle avant sa réapparition.
+    if (w->w() <= 0 || w->h() <= 0) return "minimized";
+    int sx = 0, sy = 0, sw = 0, sh = 0;
+    int wx = 0, wy = 0, ww = 0, wh = 0;
+    const int cx = w->x() + w->w() / 2, cy = w->y() + w->h() / 2;
+    Fl::screen_xywh(sx, sy, sw, sh, cx, cy);
+    Fl::screen_work_area(wx, wy, ww, wh, cx, cy);
+    if (sw <= 0 || sh <= 0 || ww <= 0 || wh <= 0) return "normal";
+    const int left = w->x(), top = w->y();
+    const int right = left + w->w(), bottom = top + w->h();
+    const bool fullHeight = top <= sy + kScreenEdgeTolerance &&
+                            bottom >= sy + sh - kScreenEdgeTolerance;
+    const bool workScreen = left <= wx + kScreenEdgeTolerance &&
+                            top <= wy + kScreenEdgeTolerance &&
+                            right >= wx + ww - kScreenEdgeTolerance &&
+                            bottom >= wy + wh - kScreenEdgeTolerance;
+    const bool workHeight = top <= wy + kScreenEdgeTolerance &&
+                            bottom >= wy + wh - kScreenEdgeTolerance;
+    if (fullHeight) return "maximized-height";
+    if (workScreen) return "maximized-screen";
+    if (workHeight) return "maximized-height";
+    return "normal";
+}
+#endif
 } // namespace
 
 bool SessionWindow::json5Enabled() const {
@@ -202,6 +280,7 @@ SessionWindow::SessionWindow(App& app, sm::Profile profile, bool debugLaunch)
 
     auto saved = app.settings().sessionWindows.find(positionKey_);
     if (saved != app.settings().sessionWindows.end()) savedPos_ = saved->second;
+    windowMode_ = savedPos_.mode;
     bool useSavedSize = savedPos_.valid &&
                         savedPos_.w >= kMinWindowWidth && savedPos_.h >= kMinWindowHeight;
     int W = useSavedSize ? savedPos_.w : 1000;
@@ -219,6 +298,7 @@ SessionWindow::SessionWindow(App& app, sm::Profile profile, bool debugLaunch)
     host->box(FL_FLAT_BOX);
     host->size_range(kMinWindowWidth, kMinWindowHeight);
     host->onF12 = [this]{ toggleDebugMode(); };
+    host->onF11 = [this]{ toggleFullScreen(); };
     host->onRightClick = [this]{ if (debugMenu_) debugMenu_->popup(); };
     win_ = host;
 
@@ -313,9 +393,65 @@ void SessionWindow::closeWindow() {
 }
 
 void SessionWindow::show() {
+    const bool frameless = windowMode_ == "full-screen";
+    win_->border(frameless ? 0 : 1);
     win_->show();
-    if (savedPos_.valid) win_->position(savedPos_.x, savedPos_.y);
+    if (savedPos_.valid) {
+        win_->position(savedPos_.x, savedPos_.y);
+        if (windowMode_ == "full-screen") {
+            fullScreen_ = true;
+            win_->fullscreen();
+        } else if (windowMode_ == "maximized-screen") {
+            win_->maximize();
+        } else if (windowMode_ == "maximized-height") {
+            int sx = 0, sy = 0, sw = 0, sh = 0;
+            Fl::screen_work_area(sx, sy, sw, sh, savedPos_.x + savedPos_.w / 2,
+                                 savedPos_.y + savedPos_.h / 2);
+            if (sw > 0 && sh > 0) {
+                const int width = std::max(kMinWindowWidth, savedPos_.w);
+                win_->resize(savedPos_.x, sy, width, sh);
+            }
+
+        }
+        if (windowMode_ == "minimized") win_->iconize();
+    }
     updateViewport();
+}
+
+void SessionWindow::toggleFullScreen() {
+    if (!win_) return;
+    if (fullScreen_) {
+        fullScreen_ = false;
+        win_->border(1);
+        if (savedPos_.valid)
+            win_->fullscreen_off(savedPos_.x, savedPos_.y, savedPos_.w, savedPos_.h);
+        windowMode_ = "normal";
+        return;
+    }
+    fullScreen_ = true;
+    windowMode_ = "full-screen";
+    win_->border(0);
+    win_->fullscreen();
+}
+
+
+void SessionWindow::saveWindowPosition() {
+    if (!win_) return;
+    const std::string mode = detectWindowMode(win_);
+    windowMode_ = mode;
+    std::cout << " ==> Mode: " << mode << std::endl;
+
+    if (mode == "normal") {
+        savedPos_.x = win_->x();
+        savedPos_.y = win_->y();
+        savedPos_.w = win_->w();
+        savedPos_.h = win_->h();
+        savedPos_.valid = true;
+        app.settings().sessionWindows[positionKey_] = savedPos_;
+    } else if (mode == "maximized-screen") {
+      savedPos_.mode = mode;
+      app.settings().sessionWindows[positionKey_] = savedPos_;
+    }
 }
 
 void SessionWindow::updateViewport() {

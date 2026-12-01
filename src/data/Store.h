@@ -25,6 +25,8 @@ struct WindowPosition {
     int w = 0;
     int h = 0;
     bool valid = false;
+    // normal, full-screen, maximized-screen, maximized-height ou minimized
+    std::string mode = "normal";
 };
 
 struct Settings {

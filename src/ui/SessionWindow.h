@@ -40,6 +40,7 @@ class SessionHostWindow : public Fl_Double_Window {
 public:
     using Fl_Double_Window::Fl_Double_Window;
     std::function<void()> onF12;
+    std::function<void()> onF11;
     std::function<void()> onRightClick;
     int handle(int event) override;
 };
@@ -55,8 +56,10 @@ public:
     const std::string& positionKey() const { return positionKey_; }
     void setDebugMode(bool on);
     void toggleDebugMode();
+    void toggleFullScreen();
     void retranslate();
     void applySettings();
+    void saveWindowPosition();
     bool debugMode() const { return debugMode_; }
     bool normalViewVisible() const { return normalView_ && normalView_->visible() != 0; }
     bool tabsVisible() const { return tabs_ && tabs_->visible() != 0; }
@@ -75,6 +78,7 @@ private:
     bool json5_ = false; // profil > réglage général
     std::string positionKey_;
     sm::WindowPosition savedPos_;
+    std::string windowMode_ = "normal";
     std::unique_ptr<sm::SessionModel> model;
     std::unique_ptr<sm::SshTransport> transport;
     std::thread readerThread;
@@ -111,6 +115,7 @@ private:
     bool debugMode_=false;      // true = onglets visibles (mode debug)
     bool debugLaunch_=false;    // lancé via « Debugger connexion »
     bool autoSwitchView_=true;  // bascule automatique selon le résultat de connexion
+    bool fullScreen_=false;
 
     struct PendingExit { bool has=false; sm::ExitKind kind=sm::ExitKind::SESSION; };
     std::atomic<int> exitFlag{0}; // 0 none, 1 session, 2 app

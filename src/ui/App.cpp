@@ -118,8 +118,7 @@ void App::saveWindowPositions() {
     }
     for (auto& session : sessionWindows_) {
         if (!session || !session->window()) continue;
-        Fl_Window* w = session->window();
-        settings_.sessionWindows[session->positionKey()] = {w->x(), w->y(), w->w(), w->h(), true};
+        session->saveWindowPosition();
     }
     store_.saveSettings(settings_);
 }

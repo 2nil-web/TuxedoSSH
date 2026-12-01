@@ -19,9 +19,11 @@ static int escapeDispatch(int event, Fl_Window* window) {
             if (dialog->callback()) dialog->do_callback(); else dialog->hide();
             return 1; // consomme l'événement : pas de FL_SHORTCUT parasite
         }
-        if (activeApp) activeApp->saveWindowPositions();
-        Fl::hide_all_windows();
-        std::_Exit(0); // sortie immédiate, même depuis une boucle Fl::wait()
+        if (window) {
+            if (window->callback()) window->do_callback();
+            else window->hide();
+            return 1;
+        }
     }
     return Fl::handle_(event, window);
 }
