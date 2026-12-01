@@ -8,7 +8,10 @@ namespace sm {
 struct StreamText { std::string text; };
 struct StreamBlock { std::string json; };
 struct StreamOverflow { int size; };
-using StreamEvent = std::variant<StreamText, StreamBlock, StreamOverflow>;
+// A raw ESC inside an OSC 7770 payload is not a valid escape: the block is
+// terminated locally and reported instead of leaking ESC into the JSON text.
+struct StreamInvalid { std::string reason; };
+using StreamEvent = std::variant<StreamText, StreamBlock, StreamOverflow, StreamInvalid>;
 
 class StreamParser {
 public:

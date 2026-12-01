@@ -15,11 +15,11 @@ protocol, the command line and the behavior documented in this README.
 
 ## Protocol
 
-TuxedoSSH for PC implements the **version 1 protocol defined for
-[TuxedoSSH for Android](https://github.com/2nil-web/TuxedoSSH-for-Android/blob/master/PROTOCOL.md)**.
-Server blocks are strict JSON by default; JSON5 support is opt-in, and client
-replies are always strict JSON on one line. See the Android specification for
-the complete widget reference and server examples.
+TuxedoSSH for PC implements a subset of **[TuxedoUI protocol version 1](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/PROTOCOL.md)** (`"spec": "tuxedo-ui/1"`, `"v": 1`; local copy: `../00-TuxedoUIProtocol/PROTOCOL.md`). The normative specification is maintained in the [TuxedoUIProtocol repository](https://github.com/2nil-web/TuxedoUIProtocol) in English, French and Spanish; it is **programming language agnostic** and **transport agnostic**.
+
+This repository's [PROTOCOL.md](PROTOCOL.md) is a **non-normative implementation profile**: it describes the supported subset of TuxedoUI protocol v1 and names, point by point, the sections of the reference it is based on ([French profile](PROTOCOL.fr.md)). The engine implements the optional terminal-stream framing of §1.1 over SSH; strict JSON is the base format and JSON5 input is opt-in (§1.3). Replies use strict JSON lines; no `replyFormat` is announced, which the reference defines as the default (§§1.3, 7). The implemented core partially covers Level A and does not claim Levels B–D; see `PROTOCOL.md` §8 for the gaps.
+
+TuxedoUI protocol v1 is released under the MIT licence; its logo is Copyright © Denis LALANNE (see the reference [`assets/README.md`](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/assets/README.md)).
 
 ## Dependencies (Debian/Ubuntu)
 
@@ -125,17 +125,19 @@ for details and how to override those paths or rebuild them.
   and the raw debug view. There are no tabs and no separate debug launch.
 - Activating another connection keeps existing connection windows open: several
   SSH sessions can run at the same time.
-- Single Interpreted view for the TuxedoSSH JSON protocol
+- Single Interpreted view for TuxedoUI protocol v1 documents (Level A subset, see [PROTOCOL.md](PROTOCOL.md))
 - Raw view copy: select text with the mouse then `Copy selection` / `Ctrl+C`,
   or use `Copy all` / `Ctrl+Shift+C` to copy the whole raw buffer
 - Renders protocol widgets: text, divider, table, kv, button, input, select, checkbox, progress
-- JSON5 blocks are opt-in: strict JSON remains the default. Enable them globally
-  in `Settings` or per connection (`Use general setting` / `Enable JSON5` /
-  `Strict JSON`). The command line can override the choice for one launch only.
-  Replies sent by the client are always strict JSON on one line.
-  The accepted grammar is JSON5 (ECMAScript 5.1): comments, trailing commas,
-  unquoted identifiers, single quotes, hexadecimal numbers, `\uXXXX` escapes and
-  JSON5 whitespace/line terminators. ES6-only `\u{...}` escapes are not accepted.
+- Strict JSON is the base data format and the default (reference §1.3); JSON5
+  blocks are opt-in. Enable them globally in `Settings` or per connection
+  (`Use general setting` / `Enable JSON5` / `Strict JSON`). The command line can
+  override the choice for one launch only. Replies are strict JSON on one line;
+  no `replyFormat` is announced, which the reference defines as the default.
+  HJSON is not implemented. The accepted grammar is JSON5 (ECMAScript 5.1):
+  comments, trailing commas, unquoted identifiers, single quotes, hexadecimal
+  numbers, `\uXXXX` escapes and JSON5 whitespace/line terminators. ES6-only
+  `\u{...}` escapes are not accepted. See [PROTOCOL.md](PROTOCOL.md) §§1–4.
 - Button actions: `send` (raw shell input) and `click` events with collected form values
 - Server `exit` command handling (`session` / `app`)
 - Known-host fingerprint persistence
@@ -150,7 +152,7 @@ for details and how to override those paths or rebuild them.
 
 ## Notes
 
-- This is a focused PC port aimed at protocol compatibility and the core workflow.
+- This is a focused PC port implementing a partial Level A subset of TuxedoUI protocol v1 and the core workflow; see [PROTOCOL.md](PROTOCOL.md) §8 for the current gaps.
 - FLTK 1.4 is required (`Fl_Terminal`, `Fl_PNG_Image`).
 - The title bar icon is embedded at build time from `SmartTuxSSH.png`; no external file is needed.
 - Keys are stored locally in the `keys/` subdirectory of the config directory;

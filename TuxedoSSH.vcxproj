@@ -110,6 +110,7 @@
     <ClCompile Include="src\core\Json.cpp" />
     <ClCompile Include="src\core\KeyFormat.cpp" />
     <ClCompile Include="src\core\Naming.cpp" />
+    <ClCompile Include="src\core\Scripting.cpp" />
     <ClCompile Include="src\core\Session.cpp" />
     <ClCompile Include="src\core\StreamParser.cpp" />
     <ClCompile Include="src\core\Terminal.cpp" />
@@ -139,6 +140,7 @@
     <ClInclude Include="src\core\Json.h" />
     <ClInclude Include="src\core\KeyFormat.h" />
     <ClInclude Include="src\core\Naming.h" />
+    <ClInclude Include="src\core\Scripting.h" />
     <ClInclude Include="src\core\Session.h" />
     <ClInclude Include="src\core\StreamParser.h" />
     <ClInclude Include="src\core\Terminal.h" />

@@ -76,6 +76,9 @@ void App::run(int argc, char** argv) {
     case LaunchRequest::Kind::None:
         showProfiles();
         return;
+    case LaunchRequest::Kind::Document:
+        openDocument(request.documentPath);
+        return;
     case LaunchRequest::Kind::Profile:
     case LaunchRequest::Kind::Inline:
         if (launch(request)) return;
@@ -213,6 +216,18 @@ void App::connectProfile(const std::string& id, bool debug) {
     sessionWindows_.push_back(std::move(session));
     window->show();
     window->start(secret);
+}
+
+void App::openDocument(const std::string& path) {
+    sm::Profile p;
+    p.host = "document";
+    p.name = path;
+    p.useKey = false;
+    auto session = std::make_unique<SessionWindow>(*this, p, true);
+    auto* window = session.get();
+    sessionWindows_.push_back(std::move(session));
+    window->show();
+    window->loadDocumentFile(path);
 }
 
 bool App::launch(const LaunchRequest& request) {

@@ -50,7 +50,8 @@ std::string usageText() {
     s += _("  tuxssh host[:port]                Shorthand form (without user)\n");
     s += _("  tuxssh --list                     List saved profiles\n");
     s += _("  tuxssh --help                     Show this help\n");
-    s += _("  tuxssh --version                  Show the semantic version\n\n");
+    s += _("  tuxssh --version                  Show the semantic version\n");
+    s += _("  tuxssh --document <file>          Display a local JSON/JSON5 document\n\n");
     s += _("Options:\n");
     s += _("  --profile <name|id>                 Profile to open (same as positional argument)\n");
     s += _("  --user <user>                      User (override)\n");
@@ -214,6 +215,15 @@ LaunchRequest parseCommandLine(int argc, char** argv, const std::vector<sm::Prof
         if (arg == "--list" || arg == "-l") {
             request.kind = LaunchRequest::Kind::List;
             request.message = listText(profiles);
+            return request;
+        }
+        if (arg == "--document" || arg == "-d") {
+            std::string value;
+            std::string error;
+            if (!nextValue(args, i, arg, value, error)) return makeError(error);
+            if (targetSet) return makeError(_("Too many arguments"));
+            request.kind = LaunchRequest::Kind::Document;
+            request.documentPath = value;
             return request;
         }
 

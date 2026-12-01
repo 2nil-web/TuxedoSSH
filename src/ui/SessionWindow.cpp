@@ -315,8 +315,35 @@ void SessionWindow::closeWindow() {
 void SessionWindow::show() {
     win_->show();
     if (savedPos_.valid) win_->position(savedPos_.x, savedPos_.y);
+    updateViewport();
+}
+
+void SessionWindow::updateViewport() {
+    if (!model || !win_) return;
+    for (auto& r : model->setViewport(win_->w(), win_->h())) sendRaw(r);
+    {
+        std::lock_guard<std::mutex> lk(uiMtx);
+        pendingSnap = model->snapshot();
+        snapDirty = true;
+    }
+    Fl::awake([](void*){ /* tick picks it up */ }, this);
 }
 void SessionWindow::start(const std::string& secret) { startConnection(secret); }
+
+void SessionWindow::loadDocumentFile(const std::string& path) {
+    auto result = model->loadFile(path);
+    for (auto& r : result.replies) {
+        if (!r.empty() && r[0] == '{') sendRaw(r); // Réponses protocole (rare en mode fichier)
+    }
+    if (result.exit && *result.exit == sm::ExitKind::APP) { closeWindow(); return; }
+    if (result.exit && *result.exit == sm::ExitKind::SESSION) setStatus(_("Document closed"));
+    {
+        std::lock_guard<std::mutex> lk(uiMtx);
+        pendingSnap = model->snapshot();
+        snapDirty = true;
+    }
+    Fl::awake([](void*){ /* tick picks it up */ }, this);
+}
 
 void SessionWindow::applyViewMode() {
     if (!win_ || !interpScroll_ || !normalView_ || !interpGroup_) return;
@@ -387,6 +414,7 @@ void SessionWindow::applyViewMode() {
     rawGroup_->init_sizes();
     interpScroll_->init_sizes();
 
+    updateViewport();
     if (lastSnapValid) rebuildInterpreted(lastSnap);
 
     // Les cartes sont reconstruites seulement quand leur contenu change : on
@@ -658,7 +686,20 @@ void SessionWindow::rebuildInterpreted(const sm::UiSnapshot& snap) {
             h = renderScreen(interpInner_, sc, X, y, W, [this, sc](auto b){
                 sm::Screen scr = sc;
                 onButton(scr, b);
-            }, *model, formValues);
+            }, *model, formValues, [this, sc](const std::string& id, const std::string& v,
+                                             bool commit, bool focused) {
+                std::vector<std::string> replies;
+                if (focused) replies = model->focusEvent(sc.id, id, true);
+                else if (commit) replies = model->commitValue(sc.id, id, v);
+                else { formValues[sm::Responses::valueKey(sc.id, id)] = v; replies = model->setValue(sc.id, id, v); }
+                for (auto& r : replies) sendRaw(r);
+                {
+                    std::lock_guard<std::mutex> lk(uiMtx);
+                    pendingSnap = model->snapshot();
+                    snapDirty = true;
+                }
+                Fl::awake([](void*){ /* tick picks it up */ }, this);
+            });
             int last = interpInner_->children() - 1;
             if (last >= 0) card = dynamic_cast<Fl_Group*>(interpInner_->child(last));
         }
@@ -694,9 +735,14 @@ void SessionWindow::resetInterpreted() {
 }
 
 void SessionWindow::onButton(const sm::Screen& screen, const std::shared_ptr<sm::ButtonW>& b) {
-    if (b->send) { sendRaw(*b->send + (b->newline ? "\n" : "")); return; }
-    auto vals = sm::Responses::collectValues(screen, formValues);
-    sendRaw(sm::Responses::click(screen.id, b->id, vals));
+    // Le cœur applique les handlers (tuxjson) avant l'action par défaut.
+    for (auto& reply : model->onButton(screen.id, b->id)) sendRaw(reply);
+    {
+        std::lock_guard<std::mutex> lk(uiMtx);
+        pendingSnap = model->snapshot();
+        snapDirty = true;
+    }
+    Fl::awake([](void*){ /* tick picks it up */ }, this);
 }
 
 void SessionWindow::copyRaw(bool all) {

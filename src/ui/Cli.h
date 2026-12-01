@@ -7,7 +7,10 @@ namespace smui {
 
 // Résultat de l'analyse de la ligne de commande.
 struct LaunchRequest {
-    enum class Kind { None, Help, Version, List, Error, Profile, Inline };
+    enum class Kind { None, Help, Version, List, Error, Profile, Inline, Document };
+
+    std::string documentPath; // --document : fichier JSON/JSON5 à afficher sans connexion
+
 
     Kind kind = Kind::None;
     std::string message;   // utilisé pour Help / Version / List / Error

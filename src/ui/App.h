@@ -39,6 +39,7 @@ public:
     // Lance la connexion décrite par la ligne de commande. Retourne false si
     // le lancement a été annulé ou a échoué (l'appelant affiche alors la liste).
     bool launch(const LaunchRequest& request);
+    void openDocument(const std::string& path);
 private:
     bool acquireSecret(const sm::Profile& profile, const std::string& supplied,
                        bool suppliedProvided, std::string& out);

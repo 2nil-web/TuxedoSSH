@@ -129,10 +129,10 @@ void SshTransport::open() {
             auto cb = [](const char*, int, const char*, int, int num_prompts,
                          const LIBSSH2_USERAUTH_KBDINT_PROMPT* prompts, LIBSSH2_USERAUTH_KBDINT_RESPONSE* responses, void** abstract) {
                 auto* k = (Kbd*)*abstract;
-                for (int i = 0; i < num_prompts; i++) { responses[i].text = strdup(k->s.c_str()); responses[i].length = k->s.size(); }
+                for (int i = 0; i < num_prompts; i++) { responses[i].text = strdup(k->s.c_str()); responses[i].length = (unsigned int)k->s.size(); }
                 (void)prompts;
             };
-            rc = libssh2_userauth_keyboard_interactive_ex(session, user.c_str(), user.size(), cb);
+            rc = libssh2_userauth_keyboard_interactive_ex(session, user.c_str(), (unsigned int)user.size(), cb);
             // The callback form above is tricky with libssh2's C API; simpler fallback: use direct function
             authed = (rc == 0);
         }

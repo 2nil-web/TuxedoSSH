@@ -37,7 +37,15 @@ void StreamParser::step(char c, std::vector<StreamEvent>& out) {
             break;
         case St::PAYLOAD_ESC:
             if (c == '\\') endBlock(out);
-            else { appendPayload(ESC); state = St::PAYLOAD; step(c, out); }
+            else {
+                // A raw ESC can only terminate the block: keeping it would make
+                // the payload invalid and could swallow the following escape
+                // sequence. Drop the partial payload and resume in normal mode.
+                flushText(out);
+                out.emplace_back(StreamInvalid{"raw ESC in OSC payload"});
+                payload.clear(); payloadLen = 0; overflow = false; state = St::NORMAL;
+                step(c, out);
+            }
             break;
     }
 }

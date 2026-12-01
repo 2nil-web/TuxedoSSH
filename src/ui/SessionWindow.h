@@ -50,6 +50,7 @@ public:
     ~SessionWindow();
     void show();
     void start(const std::string& secret);
+    void loadDocumentFile(const std::string& path);
     Fl_Window* window() { return win_; }
     const std::string& positionKey() const { return positionKey_; }
     void setDebugMode(bool on);
@@ -132,6 +133,7 @@ private:
     void sendLine(const std::string& s);
     void copyRaw(bool all);
     void onButton(const sm::Screen& screen, const std::shared_ptr<sm::ButtonW>& b);
+    void updateViewport();
     void rebuildInterpreted(const sm::UiSnapshot& snap);
     void resetInterpreted();
     void appendRaw(const std::string& s);
@@ -145,7 +147,8 @@ private:
     static void cbCopyAll(Fl_Widget*, void*);
     static void cbTabs(Fl_Widget*, void*);
     static void cbDebugMenu(Fl_Widget*, void*);
-    void handleExit(sm::ExitKind k);
+
+
 };
 
 } // namespace smui
