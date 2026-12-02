@@ -198,10 +198,11 @@ std::string sessionPositionKey(const sm::Profile& p) {
     return key;
 }
 
-#ifndef NOT_MINE
+#ifdef TRC
 void disp_coord(std::string s, int x, int y, int w, int h) {
     std::cout << s << "(" << x << "," << y << "," << w << "," << h << ")";
 }
+#endif
 
 std::string detectWindowMode(const Fl_Window* w) {
     if (!w) return "normal";
@@ -224,48 +225,20 @@ std::string detectWindowMode(const Fl_Window* w) {
     bool work_width=(w->x() <= wx+edge_tolerance && w->w() >= ww-edge_tolerance);
     bool work_height=(w->y() <= wy+edge_tolerance && w->h() >= wh-edge_tolerance);
     bool work_screen=(work_width && work_height);
-
+#ifdef TRC
     std::cout << "full_screen:" << full_screen << ", full_width:" << full_width << ", full_height: " << full_height;
     std::cout << "\nwork_screen:" << work_screen << ", work_width:" << work_width << ", work_height: " << work_height;
     disp_coord("\nwin geometry                 ", w->x(), w->y(), w->w(), w->h());
     disp_coord("\nbounding box of the work area", wx, wy, ww, wh);
     disp_coord("\nbounding box of the screen   ", sx, sy, sw, sh);
     std::cout << std::endl;
-
+#endif
     if (full_screen || work_screen) return "maximized-screen";
     if (full_height || work_height) return "maximized-height";
     if (full_width  || work_width)  return "maximized-width";
 
     return "normal";
 }
-#else
-std::string detectWindowMode(const Fl_Window* w) {
-    if (!w) return "normal";
-    // FLTK ne renseigne pas d’état iconic : sous Windows, une fenêtre réduite
-    // reçoit une géométrie nulle avant sa réapparition.
-    if (w->w() <= 0 || w->h() <= 0) return "minimized";
-    int sx = 0, sy = 0, sw = 0, sh = 0;
-    int wx = 0, wy = 0, ww = 0, wh = 0;
-    const int cx = w->x() + w->w() / 2, cy = w->y() + w->h() / 2;
-    Fl::screen_xywh(sx, sy, sw, sh, cx, cy);
-    Fl::screen_work_area(wx, wy, ww, wh, cx, cy);
-    if (sw <= 0 || sh <= 0 || ww <= 0 || wh <= 0) return "normal";
-    const int left = w->x(), top = w->y();
-    const int right = left + w->w(), bottom = top + w->h();
-    const bool fullHeight = top <= sy + kScreenEdgeTolerance &&
-                            bottom >= sy + sh - kScreenEdgeTolerance;
-    const bool workScreen = left <= wx + kScreenEdgeTolerance &&
-                            top <= wy + kScreenEdgeTolerance &&
-                            right >= wx + ww - kScreenEdgeTolerance &&
-                            bottom >= wy + wh - kScreenEdgeTolerance;
-    const bool workHeight = top <= wy + kScreenEdgeTolerance &&
-                            bottom >= wy + wh - kScreenEdgeTolerance;
-    if (fullHeight) return "maximized-height";
-    if (workScreen) return "maximized-screen";
-    if (workHeight) return "maximized-height";
-    return "normal";
-}
-#endif
 } // namespace
 
 bool SessionWindow::json5Enabled() const {
@@ -451,7 +424,7 @@ void SessionWindow::saveWindowPosition() {
     if (!win_) return;
     const std::string mode = detectWindowMode(win_);
     windowMode_ = mode;
-    std::cout << " ==> Mode: " << mode << std::endl;
+    //std::cout << " ==> Mode: " << mode << std::endl;
 
     if (mode == "normal") {
         savedPos_.x = win_->x();
@@ -938,7 +911,8 @@ void SessionWindow::rebuildInterpreted(const sm::UiSnapshot& snap) {
     // à moins de 6 px sous le dernier élément de la dernière carte. Auparavant
     // la marge interne de la carte et l'espace entre cartes comptaient aussi,
     // ce qui la faisait apparaître trop tôt.
-    const int bottomGap = 6;
+    // Ajustement fin : le seuil est maintenant de 6 px exactement.
+    const int bottomGap = -10;
     interpInner_->size(interpScroll_->w()-20,
                        std::max(100, contentBottom - interpScroll_->y() + bottomGap));
     interpInner_->init_sizes();

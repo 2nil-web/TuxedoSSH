@@ -105,8 +105,8 @@ void ProfilesWindow::layout() {
     const int minW = std::max(kMinWindowWidth, needed + 2);
     // Hauteur minimale : au moins 3 connexions dans la liste + rangée de boutons.
     // List starts at y=62, bottom buttons at y=H-58 (h=30).
-    // Height available for list = H - 58 - 62 = H - 120.
-    // Avec ~25px par item de connexion : besoin de H - 120 >= 75, soit H >= 195.
+    // Avec list height = H-132, gap entre list et boutons = 8 px.
+    // Besoin approximatif : H >= 195 pour 3 connexions + marge.
     const int minH = std::max(kMinWindowHeight, 200);
     win_->size_range(minW, minH);
     if (win_->w() < minW)
@@ -121,11 +121,11 @@ void ProfilesWindow::layout() {
         const int w = fittedButtonWidth(btnSet, 100);
         btnSet->resize(W - 10 - w, 10, w, 30);
     }
-    if (list_) list_->resize(10, 62, std::max(20, W - 20), std::max(40, H - 130));
+    if (list_) list_->resize(10, 62, std::max(20, W - 20), std::max(40, H - 108));
 
     // Boutons alignés à gauche, chacun à sa largeur de contenu, sans étirement.
     int x = 10;
-    const int y = H - 58;
+    const int y = H - 38;
     auto place = [&](Fl_Button* b, int minW) {
         if (!b) return;
         const int w = fittedButtonWidth(b, minW);
