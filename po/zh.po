@@ -291,6 +291,12 @@ msgstr "已将原始内容复制到剪贴板"
 msgid "Reconnect"
 msgstr "重新连接"
 
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Restart the connection (F5)"
+msgstr "重新启动连接（F5）"
+
 msgid "SSH connections"
 msgstr "SSH 连接"
 

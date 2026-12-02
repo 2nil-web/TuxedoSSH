@@ -291,6 +291,12 @@ msgstr "Dados brutos copiados para a área de transferência"
 msgid "Reconnect"
 msgstr "Reconectar"
 
+msgid "Refresh"
+msgstr "Atualizar"
+
+msgid "Restart the connection (F5)"
+msgstr "Reiniciar a ligação (F5)"
+
 msgid "SSH connections"
 msgstr "Conexões SSH"
 

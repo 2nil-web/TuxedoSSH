@@ -294,6 +294,12 @@ msgstr "Bruto copiado al portapapeles"
 msgid "Reconnect"
 msgstr "Reconectar"
 
+msgid "Refresh"
+msgstr "Actualizar"
+
+msgid "Restart the connection (F5)"
+msgstr "Reiniciar la conexión (F5)"
+
 msgid "SSH connections"
 msgstr "Conexiones SSH"
 

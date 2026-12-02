@@ -35,6 +35,7 @@ private:
     static void cbDbl(Fl_Widget*, void*);
     std::string selectedId() const;
     void updateButtons();
+    void layout();
 };
 
 } // namespace smui

@@ -291,6 +291,12 @@ msgstr "Rohdaten in die Zwischenablage kopiert"
 msgid "Reconnect"
 msgstr "Erneut verbinden"
 
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgid "Restart the connection (F5)"
+msgstr "Verbindung neu starten (F5)"
+
 msgid "SSH connections"
 msgstr "SSH-Verbindungen"
 

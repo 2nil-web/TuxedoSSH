@@ -70,7 +70,7 @@ Each widget is an object with a `type`; unknown widgets are shown as “(unknown
 - `button` with `label`, `id`, `style`, `send`, `newline`, `confirm`, `icon` (§4). With `send`, the text is written to the session and **no** `click` is emitted; consecutive buttons are grouped on one line;
 - `input` (`secret` masks the entry, `numeric` is accepted but not applied at render time), `select` (string or `{label, value}` options), `checkbox`, `progress` (`value` 0–1 or `percent` 0–100) (§4). `secret: true` and `numeric: true` are the synonyms defined in §4; the newer `kind` field is not read yet.
 
-Not implemented: the `image` widget, `table.dense`, `input.kind`, `{{state.key}}` / `{{values.key}}` interpolation (§4), and the common layout fields `span`, `order`, `show`, `hide`, `grow`, `class` (§3.3). Containers `row`, `column`, `grid`, `tabs` (§3.4) are rendered as unknown widgets and their children are not displayed.
+Not implemented: the `image` widget, `table.dense`, `input.kind`, `{{state.key}}` / `{{values.key}}` interpolation (§4), and the common layout fields `span`, `order`, `show`, `hide`, `grow`, `class` (§3.3). Containers are parsed and their children are displayed: `column` stacks its children vertically, while `row`, `grid` and `tabs` lay them out in a horizontal flow (grid tracks and tab selection are not implemented).
 
 ## 4. Messages to the requester (reference §7)
 

@@ -41,8 +41,14 @@ public:
     using Fl_Double_Window::Fl_Double_Window;
     std::function<void()> onF12;
     std::function<void()> onF11;
+    std::function<void()> onF5;
     std::function<void()> onRightClick;
+    std::function<void()> onResize;
     int handle(int event) override;
+    void resize(int X, int Y, int W, int H) override {
+        Fl_Double_Window::resize(X, Y, W, H);
+        if (onResize) onResize();
+    }
 };
 
 class SessionWindow {
@@ -68,8 +74,9 @@ public:
                normalView_->w()==win_->w() && normalView_->h()==win_->h();
     }
     bool chromeVisible() const {
-        return statusBox_ && btnReconnect_ && btnClose_ && input_ && btnSend_ &&
-               statusBox_->visible() && btnReconnect_->visible() && btnClose_->visible() &&
+        return statusBox_ && btnRefresh_ && btnReconnect_ && btnClose_ && input_ && btnSend_ &&
+               statusBox_->visible() && btnRefresh_->visible() &&
+               btnReconnect_->visible() && btnClose_->visible() &&
                input_->visible() && btnSend_->visible();
     }
 private:
@@ -107,6 +114,7 @@ private:
     Fl_Button* btnCopyAll_=nullptr;
     Fl_Input* input_=nullptr;
     Fl_Button* btnSend_=nullptr;
+    Fl_Button* btnRefresh_=nullptr;
     Fl_Button* btnReconnect_=nullptr;
     Fl_Button* btnClose_=nullptr;
     Fl_Box* statusBox_=nullptr;
@@ -132,6 +140,7 @@ private:
     bool json5Enabled() const;
     void connectThread(std::string secret);
     void startConnection(const std::string& secret);
+    void reconnect();
     void stopConnection();
     void closeWindow();
     void sendRaw(const std::string& s);
@@ -144,6 +153,9 @@ private:
     void appendRaw(const std::string& s);
     void setStatus(const std::string& s);
     void applyViewMode();
+    int debugMinWidth() const;
+    void applyModeMinWidth();
+    void layoutChrome();
     static void uiTickCb(void* v);
     static void cbSend(Fl_Widget*, void*);
     static void cbReconnect(Fl_Widget*, void*);

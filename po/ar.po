@@ -291,6 +291,12 @@ msgstr "تم نسخ البيانات الخام إلى الحافظة"
 msgid "Reconnect"
 msgstr "إعادة الاتصال"
 
+msgid "Refresh"
+msgstr "تحديث"
+
+msgid "Restart the connection (F5)"
+msgstr "إعادة تشغيل الاتصال (F5)"
+
 msgid "SSH connections"
 msgstr "اتصالات SSH"
 

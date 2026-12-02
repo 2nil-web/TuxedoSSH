@@ -117,9 +117,12 @@ for details and how to override those paths or rebuild them.
 
 - SSH connection profiles (host, port, user, password or private key)
 - A successful connection switches to the Normal view: only the Interpreted
-  panel fills the window. The status label, the Reconnect/Close buttons, the
-  input field and the Send button are hidden. If the connection fails, the
+  panel fills the window. The status label, the Refresh/Reconnect/Close buttons,
+  the input field and the Send button are hidden. If the connection fails, the
   window falls back to the debug view so the raw stream can be inspected.
+- In the debug view, `Refresh` (or `F5` in any connection window) restarts the
+  current SSH connection. The `Reconnect` button only does so once the session
+  has been disconnected.
 - In any connection window, press `F12` or right-click and choose
   `Debug mode` / `Normal mode` to switch between the single Interpreted view
   and the raw debug view. There are no tabs and no separate debug launch.

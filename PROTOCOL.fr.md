@@ -70,7 +70,7 @@ Chaque élément est un objet avec un champ `type` ; les éléments inconnus son
 - `button` avec `label`, `id`, `style`, `send`, `newline`, `confirm`, `icon` (§4). Avec `send`, le texte est envoyé à la session et **aucun** `click` n’est émis ; les boutons consécutifs sont regroupés sur une ligne ;
 - `input` (`secret` masque la saisie, `numeric` est accepté mais non appliqué à l’affichage), `select` (options chaîne ou `{label, value}`), `checkbox`, `progress` (`value` de 0 à 1 ou `percent` de 0 à 100) (§4). `secret: true` et `numeric: true` sont les synonymes définis en §4 ; le champ `kind` n’est pas lu.
 
-Non implémentés : l’élément `image`, `table.dense`, `input.kind`, l’interpolation `{{state.key}}` / `{{values.key}}` (§4), ainsi que les champs de mise en page communs `span`, `order`, `show`, `hide`, `grow`, `class` (§3.3). Les conteneurs `row`, `column`, `grid`, `tabs` (§3.4) sont rendus comme éléments inconnus et leurs enfants ne sont pas affichés.
+Non implémentés : l’élément `image`, `table.dense`, `input.kind`, l’interpolation `{{state.key}}` / `{{values.key}}` (§4), ainsi que les champs de mise en page communs `span`, `order`, `show`, `hide`, `grow`, `class` (§3.3). Les conteneurs sont analysés et leurs enfants sont affichés : `column` empile ses enfants verticalement, tandis que `row`, `grid` et `tabs` les disposent en flux horizontal (les pistes de grille et la sélection d’onglet ne sont pas implémentées).
 
 ## 4. Messages vers le requêteur (référence §7)
 

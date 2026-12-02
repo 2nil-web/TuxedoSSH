@@ -294,6 +294,12 @@ msgstr "Brut copié dans le presse-papiers"
 msgid "Reconnect"
 msgstr "Reconnecter"
 
+msgid "Refresh"
+msgstr "Rafraîchir"
+
+msgid "Restart the connection (F5)"
+msgstr "Relancer la connexion (F5)"
+
 msgid "SSH connections"
 msgstr "Connexions SSH"
 

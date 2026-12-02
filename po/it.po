@@ -291,6 +291,12 @@ msgstr "Dati grezzi copiati negli appunti"
 msgid "Reconnect"
 msgstr "Riconnetti"
 
+msgid "Refresh"
+msgstr "Aggiorna"
+
+msgid "Restart the connection (F5)"
+msgstr "Riavvia la connessione (F5)"
+
 msgid "SSH connections"
 msgstr "Connessioni SSH"
 

@@ -294,6 +294,12 @@ msgstr "Raw copied to clipboard"
 msgid "Reconnect"
 msgstr "Reconnect"
 
+msgid "Refresh"
+msgstr "Refresh"
+
+msgid "Restart the connection (F5)"
+msgstr "Restart the connection (F5)"
+
 msgid "SSH connections"
 msgstr "SSH connections"
 

@@ -20,7 +20,12 @@
 namespace smui {
 
 namespace {
-constexpr int RAW_TOOLBAR_H = 30;
+// Page de l'onglet « Brut » : les boutons de copie sont posés un peu plus bas
+// que le haut de la page pour ne pas coller à l'en-tête des onglets. Le
+// terminal démarre sous cette petite barre d'outils.
+constexpr int RAW_PAGE_TOP = 65;
+constexpr int RAW_BUTTON_Y = RAW_PAGE_TOP + 10;
+constexpr int RAW_TOOLBAR_H = 40;
 // La différence entre la zone de travail et la hauteur complète de l'écran
 // correspond généralement à la barre des tâches. Une tolérance trop large
 // ferait confondre maximized-height et full-height.
@@ -50,6 +55,9 @@ int RawTerminal::handle(int event) {
 }
 
 int SessionHostWindow::handle(int event) {
+    if ((event == FL_KEYDOWN || event == FL_SHORTCUT) && Fl::event_key() == FL_F + 5) {
+        if (onF5) { onF5(); return 1; }
+    }
     if ((event == FL_KEYDOWN || event == FL_SHORTCUT) && Fl::event_key() == FL_F + 11) {
         if (onF11) { onF11(); return 1; }
     }
@@ -299,11 +307,15 @@ SessionWindow::SessionWindow(App& app, sm::Profile profile, bool debugLaunch)
     host->size_range(kMinWindowWidth, kMinWindowHeight);
     host->onF12 = [this]{ toggleDebugMode(); };
     host->onF11 = [this]{ toggleFullScreen(); };
+    host->onF5  = [this]{ reconnect(); };
     host->onRightClick = [this]{ if (debugMenu_) debugMenu_->popup(); };
     win_ = host;
+    host->onResize = [this]{ layoutChrome(); };
 
     statusBox_ = new Fl_Box(10,10,W-20,25,_("Disconnected"));
     statusBox_->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    btnRefresh_ = new Fl_Button(W-348,10,110,25,_("Refresh")); btnRefresh_->callback(cbReconnect,this);
+    btnRefresh_->tooltip(_("Restart the connection (F5)"));
     btnReconnect_ = new Fl_Button(W-230,10,110,25,_("Reconnect")); btnReconnect_->callback(cbReconnect,this); btnReconnect_->deactivate();
     btnClose_ = new Fl_Button(W-110,10,100,25,_("Close")); btnClose_->callback(cbClose,this);
 
@@ -336,13 +348,13 @@ SessionWindow::SessionWindow(App& app, sm::Profile profile, bool debugLaunch)
 
     rawGroup_ = new Fl_Group(10,65,W-20,H-115,_("Raw"));
     rawGroup_->color(windowBackground());
-    btnCopySel_ = new Fl_Button(10,65,150,24,_("Copy selection"));
+    btnCopySel_ = new Fl_Button(10, RAW_BUTTON_Y, 150, 24, _("Copy selection"));
     btnCopySel_->callback(cbCopySel,this);
     btnCopySel_->tooltip(_("Copies the mouse selection (Ctrl+C)"));
-    btnCopyAll_ = new Fl_Button(166,65,105,24,_("Copy all"));
+    btnCopyAll_ = new Fl_Button(166, RAW_BUTTON_Y, 105, 24, _("Copy all"));
     btnCopyAll_->callback(cbCopyAll,this);
     btnCopyAll_->tooltip(_("Copies the whole Raw tab (Ctrl+Shift+C)"));
-    terminal_ = new RawTerminal(10,65+RAW_TOOLBAR_H,W-20,H-115-RAW_TOOLBAR_H);
+    terminal_ = new RawTerminal(10, RAW_PAGE_TOP + RAW_TOOLBAR_H, W-20, H-115-RAW_TOOLBAR_H);
     terminal_->ansi(true);
     terminal_->textfont(FL_COURIER);
     terminal_->textsize(app.settings().fontSize);
@@ -481,8 +493,79 @@ void SessionWindow::loadDocumentFile(const std::string& path) {
     Fl::awake([](void*){ /* tick picks it up */ }, this);
 }
 
+void SessionWindow::layoutChrome() {
+    if (!win_) return;
+    const int W = win_->w();
+    const int H = win_->h();
+
+    if (statusBox_) statusBox_->resize(10, 10, std::max(20, W - 20), 25);
+
+    // Barre supérieure : largeur fixe selon le libellé, ancrée à droite.
+    int right = W - 10;
+    auto placeRight = [&](Fl_Button* b, int minW) {
+        if (!b) return;
+        const int w = fittedButtonWidth(b, minW);
+        right -= w;
+        b->resize(right, 10, w, 25);
+        right -= 8;
+    };
+    placeRight(btnClose_, 90);
+    placeRight(btnReconnect_, 95);
+    placeRight(btnRefresh_, 95);
+
+    // Ligne de saisie : le bouton garde sa taille, le champ prend le reste.
+    int sendW = 0;
+    if (btnSend_) {
+        sendW = fittedButtonWidth(btnSend_, 80);
+        btnSend_->resize(W - 10 - sendW, H - 45, sendW, 30);
+    }
+    if (input_)
+        input_->resize(10, H - 45, std::max(20, W - sendW - 30), 30);
+
+    // Barre d'outils de l'onglet Brut.
+    if (btnCopySel_) {
+        const int w = fittedButtonWidth(btnCopySel_, 130);
+        btnCopySel_->resize(10, RAW_BUTTON_Y, w, 24);
+        if (btnCopyAll_) {
+            const int w2 = fittedButtonWidth(btnCopyAll_, 90);
+            btnCopyAll_->resize(10 + w + 8, RAW_BUTTON_Y, w2, 24);
+        }
+    }
+}
+
+// Largeur minimale du mode debug : le libellé d'état et les trois boutons de
+// droite doivent rester entièrement visibles, sans se chevaucher.
+int SessionWindow::debugMinWidth() const {
+    if (!statusBox_ || !btnRefresh_ || !btnReconnect_ || !btnClose_)
+        return kMinWindowWidth;
+
+    const int labelW = std::max(fittedTextWidth(statusBox_, _("Connected"), 0),
+                                fittedTextWidth(statusBox_, _("Disconnected"), 0));
+    int need = 10 + std::max(70, labelW + 20) + 12;
+    need += fittedButtonWidth(btnRefresh_, 95) + 8;
+    need += fittedButtonWidth(btnReconnect_, 95) + 8;
+    need += fittedButtonWidth(btnClose_, 90) + 10;
+    return need;
+}
+
+void SessionWindow::applyModeMinWidth() {
+    if (!win_) return;
+    if (!debugMode_) {
+        win_->size_range(kMinWindowWidth, kMinWindowHeight);
+        return;
+    }
+    const int need = std::max(kMinWindowWidth, debugMinWidth());
+    win_->size_range(need, kMinWindowHeight);
+    if (win_->w() < need)
+        win_->resize(win_->x(), win_->y(), need, win_->h());
+}
+
 void SessionWindow::applyViewMode() {
     if (!win_ || !interpScroll_ || !normalView_ || !interpGroup_) return;
+
+    // En mode debug, la fenêtre doit être assez large pour le libellé d'état
+    // et les trois boutons de droite. On agrandit avant de lire la géométrie.
+    applyModeMinWidth();
 
     const int W = win_->w();
     const int H = win_->h();
@@ -509,20 +592,14 @@ void SessionWindow::applyViewMode() {
     if (debugMode_) {
         // Mode debug : on retrouve la barre d'onglets et tous les contrôles.
         win_->box(FL_BORDER_BOX);
-        statusBox_->resize(10,10,W-20,25);
-        btnReconnect_->resize(W-230,10,110,25);
-        btnClose_->resize(W-110,10,100,25);
-        input_->resize(10,H-45,W-120,30);
-        btnSend_->resize(W-105,H-45,95,30);
-        statusBox_->show(); btnReconnect_->show(); btnClose_->show();
+        layoutChrome();
+        statusBox_->show(); btnRefresh_->show(); btnReconnect_->show(); btnClose_->show();
         input_->show(); btnSend_->show();
 
         normalView_->resize(10,40,W-20,H-90);
         tabs_->resize(10,40,W-20,H-90);
         interpScroll_->resize(10,65,W-20,H-115);
-        btnCopySel_->resize(10,65,150,24);
-        btnCopyAll_->resize(166,65,105,24);
-        terminal_->resize(10,65+RAW_TOOLBAR_H,W-20,H-115-RAW_TOOLBAR_H);
+        terminal_->resize(10, RAW_PAGE_TOP + RAW_TOOLBAR_H, W-20, H-115-RAW_TOOLBAR_H);
         tabs_->show();
         normalView_->hide();
         win_->resizable(tabs_);
@@ -531,7 +608,7 @@ void SessionWindow::applyViewMode() {
         // Mode normal : uniquement le rendu Interprété, sans label, sans
         // boutons et sans zone de saisie.
         win_->box(FL_FLAT_BOX);
-        statusBox_->hide(); btnReconnect_->hide(); btnClose_->hide();
+        statusBox_->hide(); btnRefresh_->hide(); btnReconnect_->hide(); btnClose_->hide();
         input_->hide(); btnSend_->hide();
         if (win_->shown()) Fl::focus(win_);
 
@@ -588,6 +665,10 @@ void SessionWindow::retranslate() {
     const std::string title = connectionTitle(profile);
     win_->copy_label(title.c_str());
     if (statusBox_) setStatus(connected ? _("Connected") : _("Disconnected"));
+    if (btnRefresh_) {
+        btnRefresh_->copy_label(_("Refresh"));
+        btnRefresh_->copy_tooltip(_("Restart the connection (F5)"));
+    }
     if (btnReconnect_) btnReconnect_->copy_label(_("Reconnect"));
     if (btnClose_) btnClose_->copy_label(_("Close"));
     if (interpGroup_) interpGroup_->copy_label(_("Interpreted"));
@@ -604,6 +685,8 @@ void SessionWindow::retranslate() {
     if (btnSend_) btnSend_->copy_label(_("Send"));
     if (debugMenu_ && debugMenu_->size() > 0)
         debugMenu_->replace(0, debugMode_ ? _("Normal mode") : _("Debug mode"));
+    applyModeMinWidth();
+    layoutChrome();
     win_->redraw();
 }
 
@@ -801,6 +884,7 @@ void SessionWindow::rebuildInterpreted(const sm::UiSnapshot& snap) {
     interpInner_->resize(interpScroll_->x(), interpScroll_->y(), interpScroll_->w()-20, 10000);
     interpInner_->begin();
     int y = Y0;
+    int contentBottom = Y0;
     for (size_t i = 0; i < snap.screens.size(); ++i) {
         const auto& sc = snap.screens[i];
         auto& d = desired[i];
@@ -841,6 +925,7 @@ void SessionWindow::rebuildInterpreted(const sm::UiSnapshot& snap) {
         }
         d.card = card;
         d.height = h;
+        contentBottom = y + h - kScreenCardPadding;
         y += h + 10;
     }
     interpInner_->end();
@@ -849,7 +934,13 @@ void SessionWindow::rebuildInterpreted(const sm::UiSnapshot& snap) {
     for (auto& kv : oldById) if (kv.second.card) delete kv.second.card;
 
     interpInner_->resizable(nullptr);
-    interpInner_->size(interpScroll_->w()-20, std::max(100, y - interpScroll_->y()));
+    // La barre de défilement n'apparaît que lorsque le bas de la fenêtre arrive
+    // à moins de 6 px sous le dernier élément de la dernière carte. Auparavant
+    // la marge interne de la carte et l'espace entre cartes comptaient aussi,
+    // ce qui la faisait apparaître trop tôt.
+    const int bottomGap = 6;
+    interpInner_->size(interpScroll_->w()-20,
+                       std::max(100, contentBottom - interpScroll_->y() + bottomGap));
     interpInner_->init_sizes();
     interpScroll_->init_sizes();
     interpScroll_->scroll_to(sx, sy); // restaure la position après init_sizes()
@@ -908,7 +999,8 @@ void SessionWindow::cbSend(Fl_Widget*, void* v) {
     if (t && *t) { s->sendLine(t); s->input_->value(""); }
     s->win_->focus(s->input_);
 }
-void SessionWindow::cbReconnect(Fl_Widget*, void* v) { auto* s=(SessionWindow*)v; s->startConnection(s->lastSecret); }
+void SessionWindow::reconnect() { startConnection(lastSecret); }
+void SessionWindow::cbReconnect(Fl_Widget*, void* v) { ((SessionWindow*)v)->reconnect(); }
 void SessionWindow::cbClose(Fl_Widget*, void* v) { ((SessionWindow*)v)->closeWindow(); }
 void SessionWindow::cbCopySel(Fl_Widget*, void* v) { ((SessionWindow*)v)->copyRaw(false); }
 void SessionWindow::cbCopyAll(Fl_Widget*, void* v) { ((SessionWindow*)v)->copyRaw(true); }

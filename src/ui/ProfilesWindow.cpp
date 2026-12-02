@@ -6,10 +6,24 @@
 #include <FL/Fl.H>
 #include <FL/fl_ask.H>
 #include <FL/Fl_Box.H>
+#include <functional>
 
 namespace smui {
 
 namespace {
+// Fenêtre principale : les boutons gardent une largeur fixe. FLTK peut
+// redimensionner la liste, mais layout() rétablit ensuite la géométrie des
+// boutons et impose une largeur minimale.
+class ProfilesHostWindow : public Fl_Window {
+public:
+    using Fl_Window::Fl_Window;
+    std::function<void()> onResize;
+    void resize(int X, int Y, int W, int H) override {
+        Fl_Window::resize(X, Y, W, H);
+        if (onResize) onResize();
+    }
+};
+
 // Sans géométrie mémorisée, FLTK place la fenêtre près du pointeur. On préfère
 // le centre de l'aire de travail de l'écran principal.
 void centerOnScreen(Fl_Window* w) {
@@ -29,7 +43,9 @@ ProfilesWindow::ProfilesWindow(App& app) : app(app) {
                         savedPos_.w >= kMinWindowWidth && savedPos_.h >= kMinWindowHeight;
     int W = useSavedSize ? savedPos_.w : 720;
     int H = useSavedSize ? savedPos_.h : 480;
-    win_ = new Fl_Window(W, H, "TuxedoSSH");
+    auto* host = new ProfilesHostWindow(W, H, "TuxedoSSH");
+    win_ = host;
+    host->onResize = [this]{ layout(); };
     win_->color(windowBackground());
     win_->size_range(kMinWindowWidth, kMinWindowHeight);
 
@@ -54,8 +70,11 @@ ProfilesWindow::ProfilesWindow(App& app) : app(app) {
     btnDup = new Fl_Button(492, y, 90, 30, _("Duplicate")); btnDup->callback(cbDup, this);
     btnDel = new Fl_Button(590, y, 90, 30, _("Delete")); btnDel->callback(cbDel, this);
     win_->end();
+    // La fenêtre reste redimensionnable : c'est la liste qui sert d'ancre.
+    // layout() rétablit ensuite la taille fixe des boutons.
     win_->resizable(list_);
     win_->callback([](Fl_Widget*, void* v){ auto* self=(ProfilesWindow*)v; if (Fl::event()==FL_SHORTCUT && Fl::event_key()==FL_Escape) return; self->hide(); }, this);
+    layout();
     refresh();
 }
 
@@ -67,6 +86,60 @@ void ProfilesWindow::show() {
     else centerOnScreen(win_);
 }
 void ProfilesWindow::hide() { app.saveWindowPositions(); win_->hide(); }
+
+void ProfilesWindow::layout() {
+    if (!win_) return;
+
+    // Largeur minimale : la rangée de boutons du bas doit rester entièrement
+    // visible, y compris avec des libellés traduits plus longs.
+    int needed = 10;
+    auto measure = [&](Fl_Button* b, int minW) {
+        if (b) needed += fittedButtonWidth(b, minW) + 8;
+    };
+    measure(btnConn, 100);
+    measure(btnDebug, 140);
+    measure(btnAdd, 70);
+    measure(btnEdit, 70);
+    measure(btnDup, 90);
+    measure(btnDel, 80);
+    const int minW = std::max(kMinWindowWidth, needed + 2);
+    // Hauteur minimale : au moins 3 connexions dans la liste + rangée de boutons.
+    // List starts at y=62, bottom buttons at y=H-58 (h=30).
+    // Height available for list = H - 58 - 62 = H - 120.
+    // Avec ~25px par item de connexion : besoin de H - 120 >= 75, soit H >= 195.
+    const int minH = std::max(kMinWindowHeight, 200);
+    win_->size_range(minW, minH);
+    if (win_->w() < minW)
+        win_->resize(win_->x(), win_->y(), minW, win_->h());
+    if (win_->h() < minH)
+        win_->resize(win_->x(), win_->y(), win_->w(), minH);
+
+    const int W = win_->w();
+    const int H = win_->h();
+
+    if (btnSet) {
+        const int w = fittedButtonWidth(btnSet, 100);
+        btnSet->resize(W - 10 - w, 10, w, 30);
+    }
+    if (list_) list_->resize(10, 62, std::max(20, W - 20), std::max(40, H - 130));
+
+    // Boutons alignés à gauche, chacun à sa largeur de contenu, sans étirement.
+    int x = 10;
+    const int y = H - 58;
+    auto place = [&](Fl_Button* b, int minW) {
+        if (!b) return;
+        const int w = fittedButtonWidth(b, minW);
+        b->resize(x, y, w, 30);
+        x += w + 8;
+    };
+    place(btnConn, 100);
+    place(btnDebug, 140);
+    place(btnAdd, 70);
+    place(btnEdit, 70);
+    place(btnDup, 90);
+    place(btnDel, 80);
+    win_->redraw();
+}
 
 std::string ProfilesWindow::selectedId() const {
     int i = list_->value();
@@ -98,6 +171,7 @@ void ProfilesWindow::retranslate() {
     if (btnEdit) btnEdit->copy_label(_("Edit"));
     if (btnDup) btnDup->copy_label(_("Duplicate"));
     if (btnDel) btnDel->copy_label(_("Delete"));
+    layout();
     refresh();
     if (win_) win_->redraw();
 }

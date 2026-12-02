@@ -83,7 +83,9 @@ struct WidgetCtx {
     int x, w;
 };
 
+static int renderOne(const sm::WidgetPtr& w, WidgetCtx& ctx, int y);
 static int renderWidgets(const std::vector<sm::WidgetPtr>& widgets, WidgetCtx& ctx, int y);
+static int renderColumn(const std::vector<sm::WidgetPtr>& widgets, WidgetCtx& ctx, int y);
 
 static int flowWidth(const sm::WidgetPtr& w, int available) {
     constexpr int minWidth = 120;
@@ -97,9 +99,12 @@ static int flowWidth(const sm::WidgetPtr& w, int available) {
     if (std::dynamic_pointer_cast<sm::InputW>(w) ||
         std::dynamic_pointer_cast<sm::SelectW>(w) ||
         std::dynamic_pointer_cast<sm::ProgressW>(w)) return std::min(available, 260);
+    if (auto c = std::dynamic_pointer_cast<sm::ContainerW>(w))
+        return (c->type == "column" || c->type == "stack")
+            ? available
+            : std::min(available, 360);
     if (std::dynamic_pointer_cast<sm::TableW>(w) ||
-        std::dynamic_pointer_cast<sm::KvW>(w) ||
-        std::dynamic_pointer_cast<sm::ContainerW>(w)) return std::min(available, 360);
+        std::dynamic_pointer_cast<sm::KvW>(w)) return std::min(available, 360);
     return std::min(available, 220);
 }
 
@@ -234,16 +239,25 @@ static int renderOne(const sm::WidgetPtr& w, WidgetCtx& ctx, int y) {
         return 4;
     }
     if (auto cw = std::dynamic_pointer_cast<sm::ContainerW>(w)) {
+        const int startY = y;
         if (!cw->label.empty()) {
             auto* lb=new Fl_Box(ctx.x+pad, y, innerW, 20);
             lb->copy_label(cw->label.c_str()); lb->labelfont(FL_BOLD);
             lb->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE); y+=22;
         }
         auto* group = new Fl_Group(ctx.x+pad, y, innerW, 1);
+        // Un Fl_Group tout neuf se déclare lui-même « resizable ». Comme il est
+        // créé avec une hauteur de 1 px puis redimensionné à la hauteur réelle
+        // du contenu, FLTK étire alors tous ses enfants verticalement (le bas
+        // de chaque bouton est poussé de la différence). On retire ce rôle pour
+        // que size() ne fasse que fixer les bornes du groupe.
+        group->resizable(nullptr);
         group->box(FL_NO_BOX); group->begin();
-        int h = renderWidgets(cw->children, ctx, y);
+        int h = (cw->type == "column" || cw->type == "stack")
+            ? renderColumn(cw->children, ctx, y)
+            : renderWidgets(cw->children, ctx, y);
         group->end(); group->size(innerW, std::max(1, h - y));
-        return h - y + 6;
+        return (h - startY) + 6;
     }
     if (auto uw = std::dynamic_pointer_cast<sm::UnknownW>(w)) {
         std::string lbl = std::string(_("(unknown element: ")) + uw->type + ")";
@@ -252,6 +266,18 @@ static int renderOne(const sm::WidgetPtr& w, WidgetCtx& ctx, int y) {
         return 26;
     }
     return 4;
+}
+
+/** Empile chaque enfant sur sa propre ligne (conteneur « column »/« stack »). */
+static int renderColumn(const std::vector<sm::WidgetPtr>& widgets, WidgetCtx& ctx, int y) {
+    const int gap = 8;
+    bool first = true;
+    for (const auto& w : widgets) {
+        if (!first) y += gap;
+        y += renderOne(w, ctx, y);
+        first = false;
+    }
+    return y;
 }
 
 static int renderWidgets(const std::vector<sm::WidgetPtr>& widgets, WidgetCtx& ctx, int y) {
@@ -290,7 +316,7 @@ static int renderWidgets(const std::vector<sm::WidgetPtr>& widgets, WidgetCtx& c
 
 int renderScreen(Fl_Group*, const sm::Screen& screen, int x, int y, int W, ButtonCb onButton,
                  sm::SessionModel& model, std::map<std::string,std::string>& values, ValueCb onValue) {
-    int pad = 8;
+    int pad = kScreenCardPadding;
     auto* card = new Fl_Group(x, y, W, 10000);
     card->box(FL_NO_BOX);
     card->color(windowBackground());

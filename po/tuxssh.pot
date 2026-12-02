@@ -44,13 +44,16 @@ msgstr ""
 msgid "  tuxssh                            Show saved profiles\n"
 msgstr ""
 
+msgid "  tuxssh --document <file>          Display a local JSON/JSON5 document\n\n"
+msgstr ""
+
 msgid "  tuxssh --help                     Show this help\n"
 msgstr ""
 
 msgid "  tuxssh --list                     List saved profiles\n"
 msgstr ""
 
-msgid "  tuxssh --version                  Show the semantic version\n\n"
+msgid "  tuxssh --version                  Show the semantic version\n"
 msgstr ""
 
 msgid "  tuxssh <name|id>                   Open a saved profile and connect\n"
@@ -150,6 +153,9 @@ msgid "Delete this connection?"
 msgstr ""
 
 msgid "Disconnected"
+msgstr ""
+
+msgid "Document closed"
 msgstr ""
 
 msgid "Duplicate"
@@ -302,6 +308,12 @@ msgstr ""
 msgid "Reconnect"
 msgstr ""
 
+msgid "Refresh"
+msgstr ""
+
+msgid "Restart the connection (F5)"
+msgstr ""
+
 msgid "SSH connections"
 msgstr ""
 
@@ -351,6 +363,9 @@ msgid "The password can also be provided via TUXSSH_SECRET (recommended):\n"
 msgstr ""
 
 msgid "This file is not a TuxedoSSH backup"
+msgstr ""
+
+msgid "Too many arguments"
 msgstr ""
 
 msgid "Too many arguments: "
