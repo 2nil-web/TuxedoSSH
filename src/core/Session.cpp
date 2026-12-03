@@ -27,6 +27,24 @@ static long long defaultClock() {
 
 static std::string toLower(std::string s){ for(char& c:s) c=(char)std::tolower((unsigned char)c); return s; }
 
+// Les widgets peuvent être imbriqués dans des conteneurs column/row/stack.
+// La recherche doit donc être récursive pour les événements comme pour les clics.
+static const Widget* findWidget(const Screen& screen, const std::string& id) {
+    if (id.empty()) return nullptr;
+    const Widget* found = nullptr;
+    auto walk = [&](const std::vector<WidgetPtr>& widgets, auto&& self) -> void {
+        for (auto& w : widgets) {
+            if (w && w->id == id) { found = w.get(); return; }
+            if (auto c = std::dynamic_pointer_cast<ContainerW>(w)) {
+                self(c->children, self);
+                if (found) return;
+            }
+        }
+    };
+    walk(screen.widgets, walk);
+    return found;
+}
+
 SessionModel::SessionModel(long long timeoutMs, bool returnOnJson, bool json5, int maxLines, std::function<long long()> clock, CoreText text)
     : terminal(maxLines), autoSwitch(timeoutMs, returnOnJson), json5_(json5),
       clock(clock ? std::move(clock) : std::function<long long()>(defaultClock)), text(std::move(text)) {}
@@ -347,15 +365,7 @@ SessionModel::DispatchResult SessionModel::dispatch(const std::string& screenId,
     event.set("breakpoint", JsonValue(viewport_.breakpoint));
     event.set("time", JsonValue(isoNow()));
 
-    const Widget* widget = nullptr;
-    if (!widgetId.empty()) {
-        std::vector<const Widget*> all;
-        auto collect = [&](const std::vector<WidgetPtr>& list, auto&& self) -> void {
-            for (auto& w : list) { all.push_back(w.get()); if (auto c = std::dynamic_pointer_cast<ContainerW>(w)) self(c->children, self); }
-        };
-        collect(screen->widgets, collect);
-        for (const Widget* w : all) if (w->id == widgetId) { widget = w; break; }
-    }
+    const Widget* widget = findWidget(*screen, widgetId);
     std::vector<Handler> levels[2];
     if (widget) levels[0] = widget->handlersFor(type);
     if (auto v = screen->on.get(type)) levels[1] = parseHandlers(*v);
@@ -502,8 +512,7 @@ std::vector<std::string> SessionModel::onButton(const std::string& screenId, con
     std::lock_guard<std::mutex> lk(mtx);
     Screen* screen = findScreen(screenId);
     if (!screen) return {};
-    const ButtonW* button = nullptr;
-    for (auto& w : screen->widgets) if (auto b = std::dynamic_pointer_cast<ButtonW>(w); b && b->id == widgetId) { button = b.get(); break; }
+    const ButtonW* button = dynamic_cast<const ButtonW*>(findWidget(*screen, widgetId));
     if (!button) return {};
     std::vector<std::string> replies;
     auto d = dispatch(screenId, "click", widgetId, JsonValue(widgetId), replies);

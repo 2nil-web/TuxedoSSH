@@ -104,9 +104,9 @@ void ProfilesWindow::layout() {
     measure(btnDel, 80);
     const int minW = std::max(kMinWindowWidth, needed + 2);
     // Hauteur minimale : au moins 3 connexions dans la liste + rangée de boutons.
-    // List starts at y=62, bottom buttons at y=H-58 (h=30).
-    // Avec list height = H-132, gap entre list et boutons = 8 px.
-    // Besoin approximatif : H >= 195 pour 3 connexions + marge.
+    // La liste commence à y=62 et mesure H-108 : son bas est à H-46.
+    // Les boutons sont à y=H-38 (h=30) : 8 px entre la liste et les boutons,
+    // et 8 px entre le bas des boutons et le bas de la fenêtre.
     const int minH = std::max(kMinWindowHeight, 200);
     win_->size_range(minW, minH);
     if (win_->w() < minW)
